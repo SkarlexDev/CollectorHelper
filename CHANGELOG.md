@@ -1,4 +1,9 @@
 # CollectorHelper
+## 3.0.4
+- Added an LFR dashboard page with raid artwork, wing-by-wing progress, and expansion summaries.
+- Grouped LFR raid data by expansion and updated saved progress and gossip lookups for the new structure.
+- Added dashboard quick-access tools and a Support page with a copyable Discord invite.
+
 ## 3.0.3
 - Added one-time version announcements to party, raid, and guild channels, with at most one update alert per session.
 

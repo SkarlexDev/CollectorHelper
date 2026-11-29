@@ -209,13 +209,13 @@ local function UpdateWingOption(addon, child, gossipRef, wing)
     child.LFRCollectButton:SetChecked(progress.collected)
 end
 
-local function LayoutWingOptions(children, npcGossipData, lfrData)
+local function LayoutWingOptions(addon, children, npcGossipData)
     local previousWingOption
 
     for _, child in ipairs(children) do
         local optionID = GetGossipOptionID(child)
         local gossipRef = optionID and npcGossipData[optionID]
-        local raid = gossipRef and lfrData[gossipRef.raidID]
+        local raid = gossipRef and addon:GetLFRRaid(gossipRef.raidID)
         local wing = raid and raid.wings and raid.wings[gossipRef.wingID]
 
         if wing then
@@ -270,7 +270,7 @@ function CollectorHelper:UpdateLfrGossip(npcGossipData)
     for _, child in ipairs(children) do
         local optionID = GetGossipOptionID(child)
         local gossipRef = optionID and npcGossipData[optionID]
-        local raid = gossipRef and self.db.lfrData[gossipRef.raidID]
+        local raid = gossipRef and self:GetLFRRaid(gossipRef.raidID)
         local wing = raid and raid.wings and raid.wings[gossipRef.wingID]
 
         if wing then
@@ -279,7 +279,7 @@ function CollectorHelper:UpdateLfrGossip(npcGossipData)
         end
     end
 
-    LayoutWingOptions(children, npcGossipData, self.db.lfrData)
+    LayoutWingOptions(self, children, npcGossipData)
 
     if not self.gossipUpdate then
         self.activeLfrNpc = nil

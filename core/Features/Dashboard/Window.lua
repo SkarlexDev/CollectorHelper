@@ -23,14 +23,17 @@ local function GetNavigationIcon(addon, entry)
     end
 
     local firstRaidID
-    for raidID, raid in pairs(addon.db.lfrData or {}) do
-        if raid.expansion and (not firstRaidID or raidID < firstRaidID) then
-            firstRaidID = raidID
+    local firstRaid
+    for _, raids in pairs(addon.db.lfrData or {}) do
+        for raidID, raid in pairs(raids) do
+            if raid.wings and (not firstRaidID or raidID < firstRaidID) then
+                firstRaidID = raidID
+                firstRaid = raid
+            end
         end
     end
 
-    local raid = firstRaidID and addon.db.lfrData[firstRaidID]
-    return raid and (raid.icon or addon:GetLFRRaidArtwork(firstRaidID)) or entry.icon
+    return firstRaid and (firstRaid.icon or addon:GetLFRRaidArtwork(firstRaidID)) or entry.icon
 end
 
 -- Builds the resizable dashboard shell and connects its page modules.

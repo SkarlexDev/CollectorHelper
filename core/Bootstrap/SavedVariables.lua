@@ -70,12 +70,16 @@ function CollectorHelper:initializeLfrCollected()
         return
     end
 
-    for raidId, raidData in pairs(self.db.lfrData) do
-        lfrCollected[raidId] = lfrCollected[raidId] or { wings = {} }
+    for _, raids in pairs(self.db.lfrData) do
+        for raidId, raidData in pairs(raids) do
+            if raidData.wings then
+                lfrCollected[raidId] = lfrCollected[raidId] or { wings = {} }
 
-        for wingId in pairs(raidData.wings or {}) do
-            if lfrCollected[raidId].wings[wingId] == nil then
-                lfrCollected[raidId].wings[wingId] = false
+                for wingId in pairs(raidData.wings) do
+                    if lfrCollected[raidId].wings[wingId] == nil then
+                        lfrCollected[raidId].wings[wingId] = false
+                    end
+                end
             end
         end
     end
