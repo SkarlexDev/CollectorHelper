@@ -293,8 +293,13 @@ function CollectorHelper:InitMerchantUI()
             for itemIndex in pairs(self.db.itemIndexMap) do
                 local itemID = self.db.itemIndexMap[itemIndex]
                 local source = self:GetItemDetails(itemID)
-                local canBuyRecipe = not (source and source.itemType == "Recipe")
-                    or self:CanUseRecipeItem(itemID, source.itemQuality)
+                local canBuyRecipe = true
+                if source and source.itemType == "Recipe" then
+                    local recipeStatus = type(self.GetRecipeShopStatus) == "function"
+                        and self:GetRecipeShopStatus(source)
+                        or nil
+                    canBuyRecipe = (recipeStatus ~= 1 and recipeStatus ~= 2)
+                end
                 if canBuyRecipe
                     and (GetMerchantItemCostInfo(itemIndex) == 0 or CanAffordMerchantItem(itemIndex)) then
                     BuyMerchantItem(itemIndex, 1)
