@@ -35,6 +35,7 @@ function CollectorHelper:InitLFRData()
         -- Cata
         [967] = {
             name = "Dragon Soul",
+            expansion = "Cataclysm",
             wings = {
                 [1] = {
                     name = "Siege of Wyrmrest Temple",
@@ -59,6 +60,7 @@ function CollectorHelper:InitLFRData()
         -- Pandaria
         [1008] = {
             name = "Mogu'shan Vaults",
+            expansion = "Mists of Pandaria",
             wings = {
                 [1] = {
                     name = "Guardians of Mogu'shan",
@@ -81,6 +83,7 @@ function CollectorHelper:InitLFRData()
         },
         [1009] = {
             name = "Heart of Fear",
+            expansion = "Mists of Pandaria",
             wings = {
                 [1] = {
                     name = "The Dread Approach",
@@ -102,6 +105,7 @@ function CollectorHelper:InitLFRData()
         },
         [996] = {
             name = "Terrace of Endless Spring",
+            expansion = "Mists of Pandaria",
             wings = {
                 [1] = {
                     name = "Terrace of Endless Spring",
@@ -116,6 +120,7 @@ function CollectorHelper:InitLFRData()
         },
         [1098] = {
             name = "Throne of Thunder",
+            expansion = "Mists of Pandaria",
             wings = {
                 [1] = {
                     name = "Last Stand of the Zandalari",
@@ -153,6 +158,7 @@ function CollectorHelper:InitLFRData()
         },
         [1136] = {
             name = "Siege of Orgrimmar",
+            expansion = "Mists of Pandaria",
             wings = {
                 [1] = {
                     name = "Vale of Eternal Sorrows",
@@ -193,6 +199,7 @@ function CollectorHelper:InitLFRData()
         -- Draenor
         [1228] = {
             name = "Highmaul",
+            expansion = "Warlords of Draenor",
             wings = {
                 [1] = {
                     name = "Walled City",
@@ -220,6 +227,7 @@ function CollectorHelper:InitLFRData()
         },
         [1205] = {
             name = "Blackrock Foundry",
+            expansion = "Warlords of Draenor",
             wings = {
                 [1] = {
                     name = "Slagworks",
@@ -255,6 +263,7 @@ function CollectorHelper:InitLFRData()
         },
         [1448] = {
             name = "Hellfire Citadel",
+            expansion = "Warlords of Draenor",
             wings = {
                 [1] = {
                     name = "Hellfire Citadel",
@@ -300,6 +309,7 @@ function CollectorHelper:InitLFRData()
         -- Legion
         [1520] = {
             name = "The Emerald Nightmare",
+            expansion = "Legion",
             wings = {
                 [1] = {
                     name = "Darkbough",
@@ -327,6 +337,7 @@ function CollectorHelper:InitLFRData()
         },
         [1530] = {
             name = "The Nighthold",
+            expansion = "Legion",
             wings = {
                 [1] = {
                     name = "Arcing Aqueducts",
@@ -362,6 +373,7 @@ function CollectorHelper:InitLFRData()
         },
         [1648] = {
             name = "Trial of Valor",
+            expansion = "Legion",
             wings = {
                 [1] = {
                     name = "Trial of Valor",
@@ -375,6 +387,7 @@ function CollectorHelper:InitLFRData()
         },
         [1676] = {
             name = "Tomb of Sargeras",
+            expansion = "Legion",
             wings = {
                 [1] = {
                     name = "The Gates of Hell",
@@ -409,6 +422,7 @@ function CollectorHelper:InitLFRData()
         },
         [1712] = {
             name = "Antorus, the Burning Throne",
+            expansion = "Legion",
             wings = {
                 [1] = {
                     name = "Light's Breach",
@@ -447,6 +461,7 @@ function CollectorHelper:InitLFRData()
         -- BFA
         [1861] = {
             name = "Uldir",
+            expansion = "Battle for Azeroth",
             wings = {
                 [1] = {
                     name = "Halls of Containment",
@@ -475,6 +490,7 @@ function CollectorHelper:InitLFRData()
         },
         [2070] = {
             name = "Battle of Dazar'alor",
+            expansion = "Battle for Azeroth",
             wings = {
                 [1] = {
                     name = "Siege of Dazar'alor",
@@ -504,6 +520,7 @@ function CollectorHelper:InitLFRData()
         },
         [2096] = {
             name = "Crucible of Storms",
+            expansion = "Battle for Azeroth",
             wings = {
                 [1] = {
                     name = "Crucible of Storms ",
@@ -516,6 +533,7 @@ function CollectorHelper:InitLFRData()
         },
         [2164] = {
             name = "The Eternal Palace",
+            expansion = "Battle for Azeroth",
             wings = {
                 [1] = {
                     name = "The Grand Reception",
@@ -544,6 +562,7 @@ function CollectorHelper:InitLFRData()
         },
         [2217] = {
             name = "Ny'alotha, the Waking City",
+            expansion = "Battle for Azeroth",
             wings = {
                 [1] = {
                     name = "Vision of Destiny",
@@ -582,6 +601,7 @@ function CollectorHelper:InitLFRData()
         -- Shadowlands
         [2296] = {
             name = "Castle Nathria",
+            expansion = "Shadowlands",
             wings = {
                 [1] = {
                     name = "Leeching Vaults",
@@ -618,6 +638,7 @@ function CollectorHelper:InitLFRData()
         },
         [2450] = {
             name = "Sanctum of Domination",
+            expansion = "Shadowlands",
             wings = {
                 [1] = {
                     name = "Jailer's Vanguard",
@@ -653,6 +674,7 @@ function CollectorHelper:InitLFRData()
         },
         [2481] = {
             name = "Sepulcher of the First Ones",
+            expansion = "Shadowlands",
             wings = {
                 [1] = {
                     name = "Ephemeral Plains",
@@ -702,6 +724,10 @@ function CollectorHelper:InitLFRData()
             }
         },
     }
+
+    for raidID, raid in pairs(self.db.lfrData) do
+        raid.icon = self:GetLFRRaidArtwork(raidID)
+    end
 end
 
 -- ============================================================================

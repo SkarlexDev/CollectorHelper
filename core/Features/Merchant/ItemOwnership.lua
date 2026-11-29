@@ -133,6 +133,40 @@ function CollectorHelper:IsRecipeItemKnown(itemID)
     end
 end
 
+--- Returns whether the current character has the profession required by a recipe item.
+function CollectorHelper:CanUseRecipeItem(itemID, itemQuality)
+    if not (itemQuality and C_Item and C_Item.GetFirstTriggeredSpellForItem
+        and C_TradeSkillUI and C_TradeSkillUI.GetProfessionInfoByRecipeID
+        and GetProfessions and GetProfessionInfo) then
+        return false
+    end
+
+    local recipeID = C_Item.GetFirstTriggeredSpellForItem(itemID, itemQuality)
+    if not recipeID then
+        return false
+    end
+
+    local recipeInfo = C_TradeSkillUI.GetProfessionInfoByRecipeID(recipeID)
+    if not (recipeInfo and (recipeInfo.parentProfessionName or recipeInfo.parentProfessionID)) then
+        return false
+    end
+
+    local professionIndices = { GetProfessions() }
+    for slot = 1, 5 do
+        local professionIndex = professionIndices[slot]
+        if professionIndex then
+            local professionName, _, _, _, _, _, professionID = GetProfessionInfo(professionIndex)
+            if (recipeInfo.parentProfessionID and professionID == recipeInfo.parentProfessionID)
+                or (recipeInfo.parentProfessionName and professionName
+                    and strlower(professionName) == strlower(recipeInfo.parentProfessionName)) then
+                return true
+            end
+        end
+    end
+
+    return false
+end
+
 -- ============================================================================
 -- BAG CHECK UTILITY
 -- ============================================================================

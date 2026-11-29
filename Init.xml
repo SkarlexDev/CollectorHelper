@@ -29,6 +29,12 @@
 	<Script file="core/Features/Merchant/UI.lua"/>
 	<Script file="core/Features/AuctionHouse/UI.lua"/>
 	<Script file="core/Features/LFR/Gossip.lua"/>
+	<Script file="core/Features/Dashboard/Widgets.lua"/>
+	<Script file="core/Features/Dashboard/Overview.lua"/>
+	<Script file="core/Features/Dashboard/Tools.lua"/>
+	<Script file="core/Features/Dashboard/LFR.lua"/>
+	<Script file="core/Features/Dashboard/Preferences.lua"/>
+	<Script file="core/Features/Dashboard/Support.lua"/>
 	<Script file="core/Features/Dashboard/Window.lua"/>
 	<Script file="core/Features/Dashboard/Minimap.lua"/>
 	<Script file="core/Bootstrap.lua"/>

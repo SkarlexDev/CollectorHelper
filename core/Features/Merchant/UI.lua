@@ -291,7 +291,12 @@ function CollectorHelper:InitMerchantUI()
         COLORS.green,
         function()
             for itemIndex in pairs(self.db.itemIndexMap) do
-                if GetMerchantItemCostInfo(itemIndex) == 0 or CanAffordMerchantItem(itemIndex) then
+                local itemID = self.db.itemIndexMap[itemIndex]
+                local source = self:GetItemDetails(itemID)
+                local canBuyRecipe = not (source and source.itemType == "Recipe")
+                    or self:CanUseRecipeItem(itemID, source.itemQuality)
+                if canBuyRecipe
+                    and (GetMerchantItemCostInfo(itemIndex) == 0 or CanAffordMerchantItem(itemIndex)) then
                     BuyMerchantItem(itemIndex, 1)
                 end
             end
