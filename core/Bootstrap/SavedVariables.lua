@@ -26,6 +26,18 @@ function CollectorHelper:InitSettings()
     recipeCollected = recipeCollected or {}
     mainPanelViewed = mainPanelViewed or {}
 
+    if (tonumber(settings.lfrDataVersion) or 0) < 1 then
+        local sepulcher = lfrCollected[2481]
+        local wings = type(sepulcher) == "table" and sepulcher.wings
+        if type(wings) ~= "table" then
+            wings = nil
+        end
+        if wings then
+            wings[1], wings[2] = wings[2], wings[1]
+        end
+        settings.lfrDataVersion = 1
+    end
+
     self:initializeSettings()
     for _, characterData in pairs(recipeCollected) do
         if type(characterData) == "table" then

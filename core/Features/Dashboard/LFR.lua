@@ -8,6 +8,7 @@ local EXPANSION_ORDER = {
     "Legion",
     "Battle for Azeroth",
     "Shadowlands",
+    "Dragonflight",
 }
 
 local CARD_BACKDROP = {
@@ -16,6 +17,12 @@ local CARD_BACKDROP = {
     edgeSize = 1,
     insets = { left = 1, right = 1, top = 1, bottom = 1 },
 }
+
+local EXPANSION_SIDEBAR_WIDTH = 190
+local EXPANSION_SIDEBAR_GAP = 12
+local EXPANSION_NAV_ROW_HEIGHT = 44
+local EXPANSION_NAV_ROW_GAP = 8
+local WAYPOINT_BUTTON_WIDTH = 32
 
 local journalInstanceIDsByMapID
 
@@ -90,14 +97,73 @@ local function StyleCard(card, hovered, complete)
     end
 end
 
+local function StyleExpansionButton(button, hovered)
+    if hovered then
+        button:SetBackdropColor(unpack(COLORS.panelHover))
+        button:SetBackdropBorderColor(unpack(COLORS.accent))
+    elseif button.lfrActive then
+        button:SetBackdropColor(unpack(COLORS.panelRaised))
+        button:SetBackdropBorderColor(unpack(COLORS.accentSoft))
+    else
+        button:SetBackdropColor(unpack(COLORS.background))
+        button:SetBackdropBorderColor(unpack(COLORS.border))
+    end
+end
+
+local function CreateWaypointButton(addon, parent, waypoint)
+    if not waypoint then
+        return nil
+    end
+
+    local button = CreateFrame("Button", nil, parent, "BackdropTemplate")
+    button:SetSize(WAYPOINT_BUTTON_WIDTH, EXPANSION_NAV_ROW_HEIGHT)
+    button:SetBackdrop(CARD_BACKDROP)
+    button:SetBackdropColor(unpack(COLORS.panelRaised))
+    button:SetBackdropBorderColor(unpack(COLORS.border))
+    addon:CreateDashboardLabel(button, "WP", "GameFontHighlightSmall",
+        { "CENTER", button, "CENTER", 0, 0 }, COLORS.text)
+    button:SetScript("OnEnter", function(widget)
+        widget:SetBackdropColor(unpack(COLORS.panelHover))
+        widget:SetBackdropBorderColor(unpack(COLORS.accent))
+        GameTooltip:SetOwner(widget, "ANCHOR_TOP")
+        GameTooltip:SetText("Navigate to " .. waypoint.name)
+        GameTooltip:AddLine(
+            "Sets a custom CollectorHelper waypoint and draws direct guidance where map coordinates allow.",
+            1, 1, 1, true)
+        GameTooltip:AddLine("This is not a terrain-aware route.", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    button:SetScript("OnLeave", function(widget)
+        widget:SetBackdropColor(unpack(COLORS.panelRaised))
+        widget:SetBackdropBorderColor(unpack(COLORS.border))
+        GameTooltip:Hide()
+    end)
+    button:SetScript("OnClick", function()
+        addon:SetLFRWaypoint(waypoint)
+    end)
+
+    return button
+end
+
 function CollectorHelper:InitDashboardLFR(page, context)
     self:CreateDashboardLabel(page, "LFR DATA & PROGRESS", "GameFontNormalLarge",
         { "TOPLEFT", page, "TOPLEFT", 0, -4 }, COLORS.text)
     self:CreateDashboardLabel(page, "Raid wings from the collection tracker, grouped by expansion.",
         "GameFontHighlight", { "TOPLEFT", page, "TOPLEFT", 0, -30 }, COLORS.muted)
 
+    local expansionSidebar = CreateFrame("Frame", nil, page, "BackdropTemplate")
+    expansionSidebar:SetPoint("TOPLEFT", page, "TOPLEFT", 0, -68)
+    expansionSidebar:SetPoint("BOTTOMLEFT", page, "BOTTOMLEFT", 0, 0)
+    expansionSidebar:SetWidth(EXPANSION_SIDEBAR_WIDTH)
+    expansionSidebar:SetBackdrop(CARD_BACKDROP)
+    expansionSidebar:SetBackdropColor(unpack(COLORS.panel))
+    expansionSidebar:SetBackdropBorderColor(unpack(COLORS.border))
+    self:CreateDashboardLabel(expansionSidebar, "EXPANSIONS", "GameFontNormal",
+        { "TOPLEFT", expansionSidebar, "TOPLEFT", 12, -12 }, COLORS.text)
+
     local scroll = CreateFrame("ScrollFrame", nil, page)
-    scroll:SetPoint("TOPLEFT", page, "TOPLEFT", 0, -54)
+    scroll:SetPoint("TOPLEFT", page, "TOPLEFT",
+        EXPANSION_SIDEBAR_WIDTH + EXPANSION_SIDEBAR_GAP, -68)
     scroll:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 0)
     scroll:EnableMouseWheel(true)
     local content = CreateFrame("Frame", nil, scroll)
@@ -125,6 +191,8 @@ function CollectorHelper:InitDashboardLFR(page, context)
                     { "TOPLEFT", content, "TOPLEFT", 0, 0 }, COLORS.text),
                 summary = self:CreateDashboardLabel(content, "", "GameFontHighlightSmall",
                     { "TOPRIGHT", content, "TOPRIGHT", 0, 0 }, COLORS.muted),
+                name = expansionName,
+                waypoint = raidsByID[raidIDs[1]].waypoint,
                 rule = rule,
                 raids = {},
             }
@@ -238,11 +306,87 @@ function CollectorHelper:InitDashboardLFR(page, context)
         end
     end
 
+    local activeSection
+    local function SetActiveSection(section, scrollToSection)
+        activeSection = section
+        for _, entry in ipairs(sections) do
+            entry.navigationButton.lfrActive = entry == section
+            StyleExpansionButton(entry.navigationButton, false)
+        end
+
+        if scrollToSection then
+            local target = math.min(section.scrollY or 0, scroll:GetVerticalScrollRange())
+            scroll:SetVerticalScroll(target)
+            scroll:UpdateModernScrollBar()
+        end
+    end
+
+    for index, section in ipairs(sections) do
+        local targetSection = section
+        local navigationButton = CreateFrame("Button", nil, expansionSidebar, "BackdropTemplate")
+        navigationButton:SetSize(
+            EXPANSION_SIDEBAR_WIDTH - 16 - WAYPOINT_BUTTON_WIDTH - 6,
+            EXPANSION_NAV_ROW_HEIGHT)
+        navigationButton:SetPoint("TOPLEFT", expansionSidebar, "TOPLEFT", 8,
+            -38 - (index - 1) * (EXPANSION_NAV_ROW_HEIGHT + EXPANSION_NAV_ROW_GAP))
+        navigationButton:SetBackdrop(CARD_BACKDROP)
+        navigationButton.lfrActive = false
+        StyleExpansionButton(navigationButton, false)
+
+        local navigationTitle = self:CreateDashboardLabel(navigationButton, section.name,
+            "GameFontNormalSmall", { "TOPLEFT", navigationButton, "TOPLEFT", 8, -6 }, COLORS.text)
+        navigationTitle:SetWidth(navigationButton:GetWidth() - 16)
+        navigationTitle:SetJustifyH("LEFT")
+        section.navigationSummary = self:CreateDashboardLabel(navigationButton, "0%  0 wings",
+            "GameFontHighlightSmall", { "BOTTOMLEFT", navigationButton, "BOTTOMLEFT", 8, 5 },
+            COLORS.muted)
+        section.navigationSummary:SetWidth(navigationButton:GetWidth() - 16)
+        section.navigationSummary:SetJustifyH("LEFT")
+
+        section.navigationButton = navigationButton
+        navigationButton:SetScript("OnEnter", function(widget)
+            StyleExpansionButton(widget, true)
+        end)
+        navigationButton:SetScript("OnLeave", function(widget)
+            StyleExpansionButton(widget, false)
+        end)
+        navigationButton:SetScript("OnClick", function()
+            SetActiveSection(targetSection, true)
+        end)
+
+        local waypointButton = CreateWaypointButton(self, expansionSidebar, section.waypoint)
+        if waypointButton then
+            waypointButton:SetPoint("LEFT", navigationButton, "RIGHT", 6, 0)
+        end
+    end
+
+    if sections[1] then
+        SetActiveSection(sections[1], false)
+    end
+
+    scroll:HookScript("OnVerticalScroll", function(_, offset)
+        if not (sections[1] and sections[1].scrollY) then
+            return
+        end
+        local sectionAtTop = sections[1]
+        for _, section in ipairs(sections) do
+            if section.scrollY <= offset + 16 then
+                sectionAtTop = section
+            else
+                break
+            end
+        end
+        if sectionAtTop ~= activeSection then
+            SetActiveSection(sectionAtTop, false)
+        end
+    end)
+
     local function Layout(width)
-        local cardWidth = math.max((width - 12) / 2, 1)
-        local yOffset = 0
+        local cardWidth = math.max(width, 1)
+        local yOffset = 8
 
         for _, section in ipairs(sections) do
+            section.scrollY = yOffset
             section.heading:ClearAllPoints()
             section.heading:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -yOffset)
             section.summary:ClearAllPoints()
@@ -252,34 +396,25 @@ function CollectorHelper:InitDashboardLFR(page, context)
             section.rule:SetPoint("TOPRIGHT", content, "TOPRIGHT", 0, -yOffset - 24)
             yOffset = yOffset + 36
 
-            for firstRaid = 1, #section.raids, 2 do
-                local firstCard = section.raids[firstRaid]
-                local secondCard = section.raids[firstRaid + 1]
-                local secondWingCount = secondCard and #secondCard.wingRows or 0
-                local rowHeight = 102 + math.max(#firstCard.wingRows, secondWingCount) * 20
+            for _, raidCard in ipairs(section.raids) do
+                local rowHeight = 102 + #raidCard.wingRows * 20
+                raidCard.frame:SetSize(cardWidth, rowHeight)
+                raidCard.frame:ClearAllPoints()
+                raidCard.frame:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -yOffset)
 
-                for column = 0, 1 do
-                    local raidCard = section.raids[firstRaid + column]
-                    if raidCard then
-                        raidCard.frame:SetSize(cardWidth, rowHeight)
-                        raidCard.frame:ClearAllPoints()
-                        raidCard.frame:SetPoint("TOPLEFT", content, "TOPLEFT",
-                            column * (cardWidth + 12), -yOffset)
-                        local textWidth = math.max(cardWidth - 172, 1)
-                        raidCard.title:SetWidth(textWidth)
-                        raidCard.summary:SetWidth(textWidth)
-                        for wingIndex, row in ipairs(raidCard.wingRows) do
-                            local rowY = -90 - (wingIndex - 1) * 20
-                            row.pip:ClearAllPoints()
-                            row.pip:SetPoint("TOPLEFT", raidCard.frame, "TOPLEFT", 22, rowY - 3)
-                            row.name:ClearAllPoints()
-                            row.name:SetPoint("TOPLEFT", raidCard.frame, "TOPLEFT", 36, rowY)
-                            row.name:SetWidth(math.max(cardWidth - 150, 1))
-                            row.name:SetJustifyH("LEFT")
-                            row.state:ClearAllPoints()
-                            row.state:SetPoint("TOPRIGHT", raidCard.frame, "TOPRIGHT", -22, rowY)
-                        end
-                    end
+                local textWidth = math.max(cardWidth - 172, 1)
+                raidCard.title:SetWidth(textWidth)
+                raidCard.summary:SetWidth(textWidth)
+                for wingIndex, row in ipairs(raidCard.wingRows) do
+                    local rowY = -90 - (wingIndex - 1) * 20
+                    row.pip:ClearAllPoints()
+                    row.pip:SetPoint("TOPLEFT", raidCard.frame, "TOPLEFT", 22, rowY - 3)
+                    row.name:ClearAllPoints()
+                    row.name:SetPoint("TOPLEFT", raidCard.frame, "TOPLEFT", 36, rowY)
+                    row.name:SetWidth(math.max(cardWidth - 150, 1))
+                    row.name:SetJustifyH("LEFT")
+                    row.state:ClearAllPoints()
+                    row.state:SetPoint("TOPRIGHT", raidCard.frame, "TOPRIGHT", -22, rowY)
                 end
 
                 yOffset = yOffset + rowHeight + 12
@@ -289,6 +424,9 @@ function CollectorHelper:InitDashboardLFR(page, context)
 
         content:SetSize(width, math.max(yOffset, 1))
         scroll:UpdateScrollChildRect()
+        if activeSection then
+            scroll:SetVerticalScroll(math.min(activeSection.scrollY, scroll:GetVerticalScrollRange()))
+        end
         scroll.UpdateModernScrollBar()
     end
 
@@ -341,6 +479,10 @@ function CollectorHelper:InitDashboardLFR(page, context)
 
             local expansionProgress = expansionTotal > 0 and expansionCollected / expansionTotal or 0
             local expansionComplete = expansionTotal > 0 and expansionCollected == expansionTotal
+            section.navigationSummary:SetText(("%d%%  %d/%d wings"):format(
+                math.floor(expansionProgress * 100 + 0.5), expansionCollected, expansionTotal))
+            section.navigationSummary:SetTextColor(
+                unpack(expansionComplete and COLORS.green or COLORS.muted))
             section.summary:SetText(("%d%%  |  %d / %d wings"):format(
                 math.floor(expansionProgress * 100 + 0.5), expansionCollected, expansionTotal))
             section.summary:SetTextColor(unpack(expansionComplete and COLORS.green or COLORS.muted))
@@ -348,7 +490,7 @@ function CollectorHelper:InitDashboardLFR(page, context)
     end
 
     local function Resize(width)
-        Layout(math.max(width - 16, 1))
+        Layout(math.max(width - EXPANSION_SIDEBAR_WIDTH - EXPANSION_SIDEBAR_GAP - 16, 1))
         self:RefreshLFRData()
     end
 

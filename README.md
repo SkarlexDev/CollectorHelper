@@ -14,6 +14,7 @@ Retail collection helper for merchants, recipes, transmog, raid-finder progress,
 - `core/UI/Widgets/ScrollableList.lua` virtualizes rows, reuses visible row frames, and refreshes the scroll-child bounds when data changes.
 - `core/Features/` groups merchant, auction house, recipe, LFR, and dashboard changelog code.
 - `core/Features/Dashboard/` provides the main collection hub, preferences, support page, and minimap button.
+- The LFR dashboard groups supported raids into rows by expansion, with progress summaries, navigation shortcuts, and custom NPC waypoints. Its own minimap/world-map markers remain active through map changes; direct guidance appears when map coordinates allow and is not terrain-aware pathfinding.
 - `core/Features/Recipes/Dashboard.lua` renders the character-based recipe journal inside the dashboard.
 - The minimap launcher uses LibDataBroker and LibDBIcon, following the Plater setup.
 - `core/UI/` contains shared builders and reusable widgets.

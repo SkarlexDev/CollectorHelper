@@ -15,8 +15,9 @@
 
 ## Title: CollectorHelper
 ## Author: Skarlex
-## Version: 3.0.4.1
+## Version: 3.0.5
 ## Notes: Hide vendor collected items/ Buy page / Merchant price calculator / Ah track list / LFR Helper
+## RequiredDeps: LFRGossipLib
 ## IconTexture: Interface\AddOns\CollectorHelper\core\Media\Textures\Logo
 ## AddonCompartmentFunc: OpenCollectorHelperDashboard
 ## SavedVariables: CollectorHelperDB, settings, lfrCollected, recipeCollected, mainPanelViewed

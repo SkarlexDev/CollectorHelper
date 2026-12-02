@@ -45,6 +45,8 @@ Open the character-based journal with `/ch recipe` or from Collection Tools. Sel
 
 When you speak with a supported raid NPC, CollectorHelper adds progress to the relevant wing options in the gossip window. Hover over a wing to see its bosses; available encounter progress and collected-wing status are shown alongside the wing name.
 
+The dashboard's **LFR data** page organizes supported raids into rows by expansion, with wing completion summaries and shortcuts to jump between expansions. Use the expansion's **WP** button to navigate to its LFR NPC with CollectorHelper's custom minimap and world-map markers. The active waypoint stays selected when you change zones or maps; direct guidance appears where map coordinates can be translated. This is not terrain-aware pathfinding.
+
 ### Version notifications
 
 At login, CollectorHelper announces its version once to your current party or raid and, if you are in one, your guild. It can detect a newer version when another online member using CollectorHelper announces theirs; guild members do not need to be nearby. With no group or guild, in-game version checking is unavailable. At most one update alert is shown per session. Updates must be installed manually from [CurseForge](https://www.curseforge.com/wow/addons/collectorhelper).

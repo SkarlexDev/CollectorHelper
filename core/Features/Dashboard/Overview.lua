@@ -66,10 +66,15 @@ function CollectorHelper:InitDashboardOverview(page, context)
             "Interface\\Icons\\Trade_Engineering", "Fine-tune your setup",
             "Adjust collection and merchant preferences.",
             function() self:ShowDashboardPage("settings") end),
+        self:CreateDashboardCard(overview, 0, -446, math.max((initialWidth - 12) / 2, 1), 86,
+            "Interface\\Icons\\INV_Misc_Map_01", "LFR data",
+            "Browse raid wings, track progress, and navigate to supported NPCs.",
+            function() self:ShowDashboardPage("lfr") end),
     }
 
+    local commandPanelTop = 250 + math.ceil(#overviewCards / 2) * 98 + 10
     local commandPanel = self:CreateDashboardBackdrop(overview, nil, math.max(initialWidth - 16, 1), 168,
-        { "TOPLEFT", overview, "TOPLEFT", 0, -456 }, COLORS.panel)
+        { "TOPLEFT", overview, "TOPLEFT", 0, -commandPanelTop }, COLORS.panel)
     self:CreateDashboardLabel(commandPanel, "LEGACY SLASH COMMANDS", "GameFontNormal",
         { "TOPLEFT", commandPanel, "TOPLEFT", 14, -14 }, COLORS.accent)
     local commandNote = self:CreateDashboardLabel(commandPanel,
@@ -91,7 +96,7 @@ function CollectorHelper:InitDashboardOverview(page, context)
         local overviewWidth = math.max(width - 16, 1)
         hero:SetWidth(overviewWidth)
         overview:SetWidth(overviewWidth)
-        overview:SetHeight(math.max(page:GetHeight(), 632))
+        overview:SetHeight(math.max(page:GetHeight(), commandPanelTop + 176))
         overviewScroll:UpdateScrollChildRect()
         overviewScroll.UpdateModernScrollBar()
         statCard:SetWidth(overviewWidth)

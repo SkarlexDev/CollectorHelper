@@ -8,6 +8,8 @@ function CollectorHelper:Init()
     self:InitMerchant()         -- Merchant frame and logic
     self:InitAHUI()             -- Auction House tracker
     self:InitLfrGossip()        -- LFR gossip hooks
+    self:InitLFRNavigation()    -- Custom waypoint and direct guidance lines
+    self:InitLFRInsightCompatibilityWarning()
     self:InitDashboard()        -- Main collection dashboard
     self:InitMinimapButton()    -- Optional minimap shortcut
     self:InitAutoSync()         -- Automatic recipe learning handler

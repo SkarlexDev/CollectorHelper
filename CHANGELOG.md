@@ -1,4 +1,15 @@
 # CollectorHelper
+## 3.0.5
+- Moved the shared LFR raid catalog and gossip mappings into the required LFRGossipLib addon for use by CollectorHelper and LFRInsight.
+- Added a compatibility warning with an option to disable LFRInsight and reload the UI when both addons are loaded.
+- Grouped LFRGossipLib under CollectorHelper in the AddOn list.
+
+## 3.0.4.1
+- Expanded the LFR dashboard with raid rows, expansion summaries, progress shortcuts, and custom NPC waypoints.
+- Added custom minimap and world-map waypoint markers that stay active through map changes without Blizzard supertracking.
+- Expanded legacy LFR raid coverage, including Dragonflight, and corrected raid-wing and NPC mappings.
+- Added an LFR dashboard shortcut and feature details to Overview.
+
 ## 3.0.4
 - Added an LFR dashboard page with raid artwork, wing-by-wing progress, and expansion summaries.
 - Grouped LFR raid data by expansion and updated saved progress and gossip lookups for the new structure.
