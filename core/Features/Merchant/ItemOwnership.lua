@@ -45,6 +45,9 @@ function CollectorHelper:CheckShopID(source)
     -- Recipe
     local isRecipe = source.itemType == "Recipe"
     if isRecipe then
+        if not self:IsRecipeProfessionEligible(source.itemSubType) then
+            return 2
+        end
         if CollectorHelper:PlayerHasItemInBag(source.itemId) == true then
             return 11
         end
@@ -96,6 +99,29 @@ function CollectorHelper:CheckShopID(source)
             return r
         end
     end
+end
+
+-- ============================================================================
+-- RECIPE CHECKS
+-- ============================================================================
+function CollectorHelper:IsRecipeProfessionEligible(recipeProfessionName)
+    if type(recipeProfessionName) ~= "string" or recipeProfessionName == "" then
+        return false
+    end
+
+    local first, second, _, _, cooking = GetProfessions()
+    local function HasProfession(professionIndex)
+        if not professionIndex then
+            return false
+        end
+
+        local professionName = GetProfessionInfo(professionIndex)
+        return professionName and strlower(professionName) == strlower(recipeProfessionName) or false
+    end
+
+    return HasProfession(first)
+        or HasProfession(second)
+        or HasProfession(cooking)
 end
 
 --- Returns whether the tooltip identifies a recipe as known or learnable.

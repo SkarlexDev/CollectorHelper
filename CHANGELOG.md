@@ -1,4 +1,7 @@
 # CollectorHelper
+## 3.0.6
+- Matched vendor recipe eligibility to the character's learned professions and rechecked eligibility before using Buy All.
+
 ## 3.0.5
 - Moved the shared LFR raid catalog and gossip mappings into the required LFRGossipLib addon for use by CollectorHelper and LFRInsight.
 - Added a compatibility warning with an option to disable LFRInsight and reload the UI when both addons are loaded.

@@ -21,6 +21,7 @@
 	<Script file="core/Features/Merchant/ShopCalculator.lua"/>
 
 	<Script file="core/Features/Recipes/Helpers.lua"/>
+	<Script file="core/Features/Recipes/ProfessionDashboard.lua"/>
 	<Script file="core/Features/Recipes/Dashboard.lua"/>
 	<Script file="core/Features/News/Dashboard.lua"/>
 
