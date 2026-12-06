@@ -12,6 +12,8 @@ CollectorHelper helps you track and collect merchant items, recipes, appearances
 - Browse Overview, Collection Tools, Recipe Journal, Preferences, and What's New.
 - Resize the dashboard; its dimensions are saved automatically.
 - See collection counts for recipes, Auction House items, and tracked raid-finder wings.
+- Follow the Latest changes shortcut to release notes for the current addon version.
+- Use a consistent shared SKLib theme with clearer typography across the dashboard and merchant controls.
 
 ### Merchant helper
 

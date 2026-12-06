@@ -37,12 +37,7 @@ CollectorHelper.ITEM_SLOT_ENUM = {
 --- Color identifiers used for text formatting in the addon.
 --- These are mapped to Blizzard's global color constants (e.g., RED_FONT_COLOR).
 ---@type table<string, string>
-CollectorHelper.COLORS = {
-    green = "PURE_GREEN_COLOR",  -- Bright green
-    red = "RED_FONT_COLOR",      -- Standard red
-    yellow = "YELLOW_FONT_COLOR",-- Standard yellow
-    white = "WHITE_FONT_COLOR"   -- Standard white
-}
+CollectorHelper.COLORS = assert(_G.SKLib, "CollectorHelper requires SKLib").Theme.textColors
 
 --- Suffix formatting for currency or numeric values.
 --- Used to format large numbers with appropriate units (K/M/B).

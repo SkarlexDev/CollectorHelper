@@ -1,4 +1,5 @@
 local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
+local SKLib = assert(_G.SKLib, "CollectorHelper requires SKLib")
 
 -- ============================================================================
 -- Format a number with K/M/B suffixes for readability
@@ -9,14 +10,7 @@ local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
 --- @param val number|string The number to format.
 --- @return string Formatted number with suffix (e.g. "1.2K", "3.4M").
 function CollectorHelper:FormatNumber(val)
-    local n = tonumber(val)
-    if not n then return val end
-    for _, unit in ipairs(self.units) do
-        if n >= unit.threshold then
-            return string.format(unit.format .. unit.suffix, n / unit.threshold)
-        end
-    end
-    return tostring(n)
+    return SKLib.Util.FormatNumber(val, self.units)
 end
 
 -- ============================================================================
@@ -28,15 +22,7 @@ end
 --- @param text string Text containing numeric gold value.
 --- @return string Text with formatted gold number.
 function CollectorHelper:FormatGoldAmount(text)
-    local rn = text:match("(%d[%d,]*%d)")
-    if not rn then return text end
-
-    local ns = rn:gsub(",", "")
-    local num = tonumber(ns)
-    if not num then return text end
-
-    local fm = self:FormatNumber(num)
-    return text:gsub(rn, fm)
+    return SKLib.Util.FormatGoldAmount(text, self.units)
 end
 
 -- ============================================================================
@@ -49,5 +35,5 @@ end
 --- @param text string Text to apply the color to.
 --- @return string Colorized text with WoW formatting.
 function CollectorHelper:TextCFormat(color, text)
-    return "|cn" .. color .. ":" .. text .. "|r"
+    return SKLib.Util.ColorText(color, text)
 end

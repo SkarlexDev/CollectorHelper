@@ -10,15 +10,16 @@ Retail collection helper for merchants, recipes, transmog, raid-finder progress,
 - `core/Bootstrap/` initializes saved data and settings.
 - `core/Data/` contains collection catalogs and changelog data.
 - `core/Shared/` contains helpers shared by multiple features.
-- `core/UI/Widgets/ModernScrollBar.lua` provides the shared themed scrollbar and coalesced range updates.
+- Shared theme, UI builders, and formatting utilities come from the required `SKLib` addon.
+- Scrollable dashboard pages and lists use Blizzard's native arrow scrollbar template.
 - `core/UI/Widgets/ScrollableList.lua` virtualizes rows, reuses visible row frames, and refreshes the scroll-child bounds when data changes.
 - `core/Features/` groups merchant, auction house, recipe, LFR, and dashboard changelog code.
 - `core/Features/Dashboard/` provides the main collection hub, preferences, support page, and minimap button.
 - The LFR dashboard groups supported raids into rows by expansion, with progress summaries, navigation shortcuts, and custom NPC waypoints. Its own minimap/world-map markers remain active through map changes; direct guidance appears when map coordinates allow and is not terrain-aware pathfinding.
 - `core/Features/Recipes/Dashboard.lua` renders the character-based recipe journal inside the dashboard.
-- The minimap launcher uses LibDataBroker and LibDBIcon, following the Plater setup.
-- `core/UI/` contains shared builders and reusable widgets.
-- `Libs/` contains bundled Ace3, LibDataBroker, and LibDBIcon dependencies.
+- The minimap launcher uses LibDataBroker and LibDBIcon, storing its visibility and position in the existing settings.
+- `core/UI/` contains SKLib adapters and CollectorHelper-specific reusable widgets.
+- Ace3, LibDataBroker, and LibDBIcon are provided by the required `SKLib` addon.
 
 The TOC targets Retail interface versions `120100` and `120105`. Existing settings and recipe/LFR saved variables remain supported.
 

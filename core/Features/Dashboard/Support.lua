@@ -25,7 +25,7 @@ StaticPopupDialogs["COLLECTORHELPER_DISCORD_INVITE"] = {
 }
 
 function CollectorHelper:InitDashboardSupport(page, context)
-    self:CreateDashboardLabel(page, "SUPPORT COLLECTORHELPER", "GameFontNormalLarge",
+    self:CreateDashboardLabel(page, "Support CollectorHelper", "GameFontNormalLarge",
         { "TOPLEFT", page, "TOPLEFT", 0, -4 }, COLORS.text)
     self:CreateDashboardLabel(page,
         "Have a question, found an issue, or want to share feedback? Join the community on Discord.",

@@ -1,18 +1,21 @@
 local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
+local SKLib = assert(_G.SKLib, "CollectorHelper requires SKLib")
 
 local COLORS = CollectorHelper.DASHBOARD_COLORS
 
 local function CreateLabel(parent, text, font, point)
-    local label = parent:CreateFontString(nil, "OVERLAY", font or "GameFontNormal")
-    label:SetPoint(point[1], point[2], point[3], point[4], point[5])
-    label:SetText(text or "")
-    return label
+    return SKLib.UI:FontBuilder({
+        parent = parent,
+        template = font or "GameFontNormal",
+        point = point,
+        text = text or "",
+    })
 end
 
 function CollectorHelper:InitDashboardNews(parent)
     parent:SetClipsChildren(true)
 
-    local title = CreateLabel(parent, "WHAT'S NEW", "GameFontNormalLarge",
+    local title = CreateLabel(parent, "What's new", "GameFontNormalLarge",
         { "TOPLEFT", parent, "TOPLEFT", 0, -4 })
     title:SetTextColor(unpack(COLORS.text))
 
@@ -32,14 +35,14 @@ function CollectorHelper:InitDashboardNews(parent)
     scrollSurface:SetBackdropColor(unpack(COLORS.background))
     scrollSurface:SetBackdropBorderColor(unpack(COLORS.border))
 
-    local scroll = CreateFrame("ScrollFrame", nil, parent)
+    local scroll = CreateFrame("ScrollFrame", nil, parent, "ScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", scrollSurface, "TOPLEFT", 10, -10)
-    scroll:SetPoint("BOTTOMRIGHT", scrollSurface, "BOTTOMRIGHT", -8, 10)
+    scroll:SetPoint("BOTTOMRIGHT", scrollSurface, "BOTTOMRIGHT", -28, 10)
+    scroll:EnableMouseWheel(true)
 
     local content = CreateFrame("Frame", nil, scroll)
     content:SetSize(1, 1)
     scroll:SetScrollChild(content)
-    self:CreateModernScrollBar(scroll)
 
     local cards = {}
     for versionIndex, versionData in ipairs(self.db.news or {}) do
@@ -81,7 +84,7 @@ function CollectorHelper:InitDashboardNews(parent)
     end
 
     local function RefreshLayout()
-        local width = math.max(scroll:GetWidth() - 16, 1)
+        local width = math.max(scroll:GetWidth(), 1)
         content:SetWidth(width)
         local yOffset = 0
         for _, card in ipairs(cards) do
@@ -105,7 +108,6 @@ function CollectorHelper:InitDashboardNews(parent)
         content:SetHeight(math.max(yOffset, 1))
         scroll:UpdateScrollChildRect()
         scroll:SetVerticalScroll(0)
-        scroll.UpdateModernScrollBar()
     end
 
     parent:SetScript("OnSizeChanged", RefreshLayout)

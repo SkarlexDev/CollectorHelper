@@ -1,29 +1,22 @@
 local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
+local SKLib = assert(_G.SKLib, "CollectorHelper requires SKLib")
 local COLORS = CollectorHelper.DASHBOARD_COLORS
 
 function CollectorHelper:CreateDashboardBackdrop(parent, name, width, height, point, color)
-    local frame = CreateFrame("Frame", name, parent, "BackdropTemplate")
-    frame:SetSize(width, height)
-    frame:SetPoint(point[1], point[2], point[3], point[4], point[5])
-    frame:SetBackdrop({
-        bgFile = "Interface\\Buttons\\WHITE8x8",
-        edgeFile = "Interface\\Buttons\\WHITE8x8",
-        edgeSize = 1,
-        insets = { left = 1, right = 1, top = 1, bottom = 1 },
-    })
-    frame:SetBackdropColor(unpack(color or COLORS.panel))
-    frame:SetBackdropBorderColor(unpack(COLORS.border))
-    return frame
+    return SKLib.UI:CreateBackdropFrame({
+        name = name,
+        parent = parent,
+        width = width,
+        height = height,
+        point = point,
+        backdrop = { edgeSize = 1 },
+        backgroundColor = color or COLORS.panel,
+        borderColor = COLORS.border,
+    }, COLORS)
 end
 
 function CollectorHelper:CreateDashboardLabel(parent, text, font, point, color)
-    local label = parent:CreateFontString(nil, "OVERLAY", font or "GameFontNormal")
-    label:SetPoint(point[1], point[2], point[3], point[4], point[5])
-    label:SetText(text)
-    if color then
-        label:SetTextColor(unpack(color))
-    end
-    return label
+    return SKLib.UI:CreateFont(parent, text, font or "GameFontNormal", point, nil, nil, nil, nil, color)
 end
 
 function CollectorHelper:CreateDashboardCard(parent, x, y, width, height, iconPath, title, description, onClick)
@@ -31,8 +24,8 @@ function CollectorHelper:CreateDashboardCard(parent, x, y, width, height, iconPa
     card:SetSize(width, height)
     card:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
     card:SetBackdrop({
-        bgFile = "Interface\\Buttons\\WHITE8x8",
-        edgeFile = "Interface\\Buttons\\WHITE8x8",
+        bgFile = "Interface\\Buttons\\WHITE8X8",
+        edgeFile = "Interface\\Buttons\\WHITE8X8",
         edgeSize = 1,
         insets = { left = 1, right = 1, top = 1, bottom = 1 },
     })

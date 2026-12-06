@@ -146,7 +146,7 @@ local function CreateWaypointButton(addon, parent, waypoint)
 end
 
 function CollectorHelper:InitDashboardLFR(page, context)
-    self:CreateDashboardLabel(page, "LFR DATA & PROGRESS", "GameFontNormalLarge",
+    self:CreateDashboardLabel(page, "Raid progress", "GameFontNormalLarge",
         { "TOPLEFT", page, "TOPLEFT", 0, -4 }, COLORS.text)
     self:CreateDashboardLabel(page, "Raid wings from the collection tracker, grouped by expansion.",
         "GameFontHighlight", { "TOPLEFT", page, "TOPLEFT", 0, -30 }, COLORS.muted)
@@ -158,18 +158,17 @@ function CollectorHelper:InitDashboardLFR(page, context)
     expansionSidebar:SetBackdrop(CARD_BACKDROP)
     expansionSidebar:SetBackdropColor(unpack(COLORS.panel))
     expansionSidebar:SetBackdropBorderColor(unpack(COLORS.border))
-    self:CreateDashboardLabel(expansionSidebar, "EXPANSIONS", "GameFontNormal",
+    self:CreateDashboardLabel(expansionSidebar, "Expansions", "GameFontNormal",
         { "TOPLEFT", expansionSidebar, "TOPLEFT", 12, -12 }, COLORS.text)
 
-    local scroll = CreateFrame("ScrollFrame", nil, page)
+    local scroll = CreateFrame("ScrollFrame", nil, page, "ScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", page, "TOPLEFT",
         EXPANSION_SIDEBAR_WIDTH + EXPANSION_SIDEBAR_GAP, -68)
-    scroll:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 0)
+    scroll:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", -28, 0)
     scroll:EnableMouseWheel(true)
     local content = CreateFrame("Frame", nil, scroll)
     content:SetSize(1, 1)
     scroll:SetScrollChild(content)
-    self:CreateModernScrollBar(scroll)
 
     local sections = {}
     for _, expansionName in ipairs(EXPANSION_ORDER) do
@@ -217,40 +216,39 @@ function CollectorHelper:InitDashboardLFR(page, context)
                 stripe:SetColorTexture(unpack(COLORS.accent))
 
                 local iconPlate = CreateFrame("Frame", nil, card, "BackdropTemplate")
-                iconPlate:SetSize(58, 58)
-                iconPlate:SetPoint("TOPLEFT", card, "TOPLEFT", 16, -14)
+                iconPlate:SetSize(44, 44)
+                iconPlate:SetPoint("TOPLEFT", card, "TOPLEFT", 12, -12)
                 iconPlate:SetBackdrop(CARD_BACKDROP)
                 iconPlate:SetBackdropColor(0.02, 0.03, 0.05, 1)
                 iconPlate:SetBackdropBorderColor(unpack(COLORS.border))
 
                 local artwork = iconPlate:CreateTexture(nil, "ARTWORK")
                 artwork:SetPoint("TOPLEFT", iconPlate, "TOPLEFT", 0, 0)
-                artwork:SetPoint("BOTTOMRIGHT", iconPlate, "BOTTOMRIGHT", 25, -25)
+                artwork:SetPoint("BOTTOMRIGHT", iconPlate, "BOTTOMRIGHT", 18, -18)
                 artwork:SetTexCoord(0.08, 0.92, 0.08, 0.92)
                 artwork:SetTexture(raid.icon or self:GetLFRRaidArtwork(raidID)
                     or "Interface\\Icons\\INV_Misc_Map_01")
 
                 local title = self:CreateDashboardLabel(card, raid.name, "GameFontNormal",
-                    { "TOPLEFT", card, "TOPLEFT", 88, -16 }, COLORS.text)
+                    { "TOPLEFT", card, "TOPLEFT", 68, -12 }, COLORS.text)
                 title:SetJustifyH("LEFT")
                 local summary = self:CreateDashboardLabel(card, "", "GameFontHighlightSmall",
-                    { "TOPLEFT", card, "TOPLEFT", 88, -36 }, COLORS.muted)
+                    { "TOPLEFT", card, "TOPLEFT", 68, -30 }, COLORS.muted)
                 summary:SetJustifyH("LEFT")
 
                 local badge = CreateFrame("Frame", nil, card, "BackdropTemplate")
-                badge:SetSize(54, 20)
-                badge:SetPoint("TOPRIGHT", card, "TOPRIGHT", -12, -14)
+                badge:SetSize(50, 18)
+                badge:SetPoint("TOPRIGHT", card, "TOPRIGHT", -10, -10)
                 badge:SetBackdrop(CARD_BACKDROP)
                 badge:SetBackdropColor(unpack(COLORS.background))
                 badge:SetBackdropBorderColor(unpack(COLORS.border))
-                local badgeText = badge:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-                badgeText:SetPoint("CENTER", badge, "CENTER", 0, 0)
-                badgeText:SetTextColor(unpack(COLORS.muted))
+                local badgeText = self:CreateDashboardLabel(badge, "", "GameFontHighlightSmall",
+                    { "CENTER", badge, "CENTER", 0, 0 }, COLORS.muted)
 
                 local track = CreateFrame("Frame", nil, card, "BackdropTemplate")
-                track:SetHeight(8)
-                track:SetPoint("TOPLEFT", card, "TOPLEFT", 88, -56)
-                track:SetPoint("TOPRIGHT", card, "TOPRIGHT", -14, -56)
+                track:SetHeight(6)
+                track:SetPoint("TOPLEFT", card, "TOPLEFT", 68, -48)
+                track:SetPoint("TOPRIGHT", card, "TOPRIGHT", -12, -48)
                 track:SetBackdrop(CARD_BACKDROP)
                 track:SetBackdropColor(unpack(COLORS.background))
                 track:SetBackdropBorderColor(unpack(COLORS.border))
@@ -262,8 +260,8 @@ function CollectorHelper:InitDashboardLFR(page, context)
                 fill:SetColorTexture(unpack(COLORS.accent))
 
                 local wingWash = card:CreateTexture(nil, "BACKGROUND")
-                wingWash:SetPoint("TOPLEFT", card, "TOPLEFT", 12, -80)
-                wingWash:SetPoint("BOTTOMRIGHT", card, "BOTTOMRIGHT", -12, 10)
+                wingWash:SetPoint("TOPLEFT", card, "TOPLEFT", 10, -68)
+                wingWash:SetPoint("BOTTOMRIGHT", card, "BOTTOMRIGHT", -10, 8)
                 wingWash:SetColorTexture(0.028, 0.038, 0.055, 0.9)
 
                 local wingIDs = {}
@@ -317,7 +315,6 @@ function CollectorHelper:InitDashboardLFR(page, context)
         if scrollToSection then
             local target = math.min(section.scrollY or 0, scroll:GetVerticalScrollRange())
             scroll:SetVerticalScroll(target)
-            scroll:UpdateModernScrollBar()
         end
     end
 
@@ -397,7 +394,7 @@ function CollectorHelper:InitDashboardLFR(page, context)
             yOffset = yOffset + 36
 
             for _, raidCard in ipairs(section.raids) do
-                local rowHeight = 102 + #raidCard.wingRows * 20
+                local rowHeight = 82 + #raidCard.wingRows * 18
                 raidCard.frame:SetSize(cardWidth, rowHeight)
                 raidCard.frame:ClearAllPoints()
                 raidCard.frame:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -yOffset)
@@ -406,11 +403,11 @@ function CollectorHelper:InitDashboardLFR(page, context)
                 raidCard.title:SetWidth(textWidth)
                 raidCard.summary:SetWidth(textWidth)
                 for wingIndex, row in ipairs(raidCard.wingRows) do
-                    local rowY = -90 - (wingIndex - 1) * 20
+                    local rowY = -78 - (wingIndex - 1) * 18
                     row.pip:ClearAllPoints()
-                    row.pip:SetPoint("TOPLEFT", raidCard.frame, "TOPLEFT", 22, rowY - 3)
+                    row.pip:SetPoint("TOPLEFT", raidCard.frame, "TOPLEFT", 18, rowY - 2)
                     row.name:ClearAllPoints()
-                    row.name:SetPoint("TOPLEFT", raidCard.frame, "TOPLEFT", 36, rowY)
+                    row.name:SetPoint("TOPLEFT", raidCard.frame, "TOPLEFT", 32, rowY)
                     row.name:SetWidth(math.max(cardWidth - 150, 1))
                     row.name:SetJustifyH("LEFT")
                     row.state:ClearAllPoints()
@@ -427,7 +424,6 @@ function CollectorHelper:InitDashboardLFR(page, context)
         if activeSection then
             scroll:SetVerticalScroll(math.min(activeSection.scrollY, scroll:GetVerticalScrollRange()))
         end
-        scroll.UpdateModernScrollBar()
     end
 
     function self:RefreshLFRData()
@@ -490,7 +486,7 @@ function CollectorHelper:InitDashboardLFR(page, context)
     end
 
     local function Resize(width)
-        Layout(math.max(width - EXPANSION_SIDEBAR_WIDTH - EXPANSION_SIDEBAR_GAP - 16, 1))
+        Layout(math.max(width - EXPANSION_SIDEBAR_WIDTH - EXPANSION_SIDEBAR_GAP - 28, 1))
         self:RefreshLFRData()
     end
 

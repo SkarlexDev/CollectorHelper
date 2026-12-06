@@ -1,4 +1,9 @@
 # CollectorHelper
+## 3.0.7
+- Improved dashboard and merchant readability with unified SKLib typography and higher-contrast supporting text.
+- Standardized custom buttons and sliders with the shared theme.
+- Updated the Overview shortcut to show the current What's New version.
+
 ## 3.0.6
 - Matched vendor recipe eligibility to the character's learned professions and rechecked eligibility before using Buy All.
 

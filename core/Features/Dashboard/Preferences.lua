@@ -2,7 +2,7 @@ local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
 local COLORS = CollectorHelper.DASHBOARD_COLORS
 
 function CollectorHelper:InitDashboardPreferences(page, context)
-    self:CreateDashboardLabel(page, "YOUR COLLECTION, YOUR RULES", "GameFontNormalLarge",
+    self:CreateDashboardLabel(page, "Your collection, your rules", "GameFontNormalLarge",
         { "TOPLEFT", page, "TOPLEFT", 0, -4 }, COLORS.text)
     self:CreateDashboardLabel(page,
         "Settings save automatically. These options change how collection data is shown and used.",

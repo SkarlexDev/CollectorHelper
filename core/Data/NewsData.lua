@@ -13,6 +13,12 @@ local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
 function CollectorHelper:InitNewsData()
     self.db.news = {
         {
+            "## 3.0.7",
+            "- Improved dashboard and merchant readability with one shared font and clearer supporting text.",
+            "- Updated custom buttons and sliders to match the shared SKLib theme.",
+            "- The Overview now links to release notes for the current addon version.",
+        },
+        {
             "## 3.0.6",
             "- Matched vendor recipe eligibility to the character's learned professions and rechecked eligibility before using Buy All.",
         },

@@ -2,7 +2,7 @@ local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
 local COLORS = CollectorHelper.DASHBOARD_COLORS
 
 function CollectorHelper:InitDashboardTools(page, context)
-    self:CreateDashboardLabel(page, "COLLECTION TOOLS", "GameFontNormalLarge",
+    self:CreateDashboardLabel(page, "Collection tools", "GameFontNormalLarge",
         { "TOPLEFT", page, "TOPLEFT", 0, -4 }, COLORS.text)
     self:CreateDashboardLabel(page, "Choose a tool. Your existing collection data stays right where it is.",
         "GameFontHighlight", { "TOPLEFT", page, "TOPLEFT", 0, -30 }, COLORS.muted)
@@ -48,7 +48,7 @@ function CollectorHelper:InitDashboardTools(page, context)
     local toolCards = {}
     for index, card in ipairs(cards) do
         toolCards[index] = self:CreateDashboardCard(page, 0, -68,
-            math.max((context.contentWidth - 12) / 2, 1), 88,
+            math.max((context.contentWidth - 12) / 2, 1), 76,
             card[1], card[2], card[3], card[4])
     end
 
@@ -60,7 +60,7 @@ function CollectorHelper:InitDashboardTools(page, context)
             card:SetWidth(cardWidth)
             card:ClearAllPoints()
             card:SetPoint("TOPLEFT", page, "TOPLEFT",
-                column * (cardWidth + 12), -68 - row * 96)
+                column * (cardWidth + 12), -68 - row * 84)
             card.titleText:SetWidth(math.max(cardWidth - 72, 1))
             card.descriptionText:SetWidth(math.max(cardWidth - 72, 1))
         end

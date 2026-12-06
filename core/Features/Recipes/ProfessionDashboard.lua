@@ -1,4 +1,5 @@
 local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
+local SKLib = assert(_G.SKLib, "CollectorHelper requires SKLib")
 
 local COLORS = CollectorHelper.DASHBOARD_COLORS
 
@@ -18,10 +19,12 @@ local PROFESSION_ICONS = {
 }
 
 local function CreateLabel(parent, text, font, point)
-    local label = parent:CreateFontString(nil, "OVERLAY", font or "GameFontNormal")
-    label:SetPoint(point[1], point[2], point[3], point[4], point[5])
-    label:SetText(text or "")
-    return label
+    return SKLib.UI:FontBuilder({
+        parent = parent,
+        template = font or "GameFontNormal",
+        point = point,
+        text = text or "",
+    })
 end
 
 local function CreatePanel(parent, width, height)

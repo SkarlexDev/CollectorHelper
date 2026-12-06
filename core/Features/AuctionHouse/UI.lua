@@ -29,12 +29,11 @@ function CollectorHelper:InitAHUI()
     -- Scrollable item list
     self.ahScrollableContent = self:CreateScrollableContent({
         parent = self.ahFrame,
-        width = 250,
-        xwidth = 280,
+        width = 262,
+        xwidth = 287,
         height = 320,
         xpos = 25,
         point = { pos = "TOPLEFT", x = 15, y = -37 },
-        modernScrollBar = true,
     })
 
     -- Close button

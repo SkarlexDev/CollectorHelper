@@ -2,6 +2,7 @@ package-as: CollectorHelper
 
 required-dependencies:
     - lfrgossiplib
+    - sklib
 
 manual-changelog:
     filename: CHANGELOG.md

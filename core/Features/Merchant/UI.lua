@@ -1,4 +1,5 @@
 local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
+local SKLib = assert(_G.SKLib, "CollectorHelper requires SKLib")
 local COLORS = CollectorHelper.DASHBOARD_COLORS
 
 local PANEL_WIDTH = 370
@@ -25,13 +26,13 @@ local function CreateBackdrop(parent, name, width, height, point, color)
 end
 
 local function CreateLabel(parent, text, font, point, color)
-    local label = parent:CreateFontString(nil, "OVERLAY", font or "GameFontNormal")
-    label:SetPoint(unpack(point))
-    label:SetText(text)
-    if color then
-        label:SetTextColor(unpack(color))
-    end
-    return label
+    return SKLib.UI:FontBuilder({
+        parent = parent,
+        template = font or "GameFontNormal",
+        point = point,
+        text = text or "",
+        color = color or COLORS.text,
+    })
 end
 
 local function CreateActionButton(parent, name, text, width, height, onClick, hoverEnabled)
@@ -165,11 +166,11 @@ function CollectorHelper:InitMerchantUI()
     logo:SetPoint("LEFT", self.merchantPanelHeader, "LEFT", 12, 0)
     logo:SetTexture("Interface\\AddOns\\CollectorHelper\\core\\Media\\Textures\\Logo")
 
-    local merchantTitle = CreateLabel(self.merchantPanelHeader, "MERCHANT HELPER", "GameFontNormal",
+    local merchantTitle = CreateLabel(self.merchantPanelHeader, "Merchant helper", "GameFontNormal",
         { "TOPLEFT", logo, "TOPRIGHT", 9, -4 }, COLORS.text)
     merchantTitle:SetWidth(150)
     merchantTitle:SetJustifyH("LEFT")
-    local merchantSubtitle = CreateLabel(self.merchantPanelHeader, "COLLECTION TOOLS", "GameFontHighlightSmall",
+    local merchantSubtitle = CreateLabel(self.merchantPanelHeader, "Collection tools", "GameFontHighlightSmall",
         { "TOPLEFT", merchantTitle, "BOTTOMLEFT", 0, -3 }, COLORS.muted)
     merchantSubtitle:SetWidth(150)
     merchantSubtitle:SetJustifyH("LEFT")
@@ -265,13 +266,12 @@ function CollectorHelper:InitMerchantUI()
 
     self.mainScrollableContent = self:CreateScrollableContent({
         parent = self.costListPanel,
-        width = PANEL_WIDTH - 58,
-        xwidth = PANEL_WIDTH - 46,
+        width = PANEL_WIDTH - 62,
+        xwidth = PANEL_WIDTH - 62,
         height = 120,
         xpos = 0,
         point = { pos = "TOPLEFT", x = 10, y = -10 },
         themeColors = COLORS,
-        modernScrollBar = true,
     })
     self.merchantFrameCost:HookScript("OnSizeChanged", function()
         self:UpdateMerchantLayout()

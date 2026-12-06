@@ -1,4 +1,5 @@
 local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
+local SKLib = assert(_G.SKLib, "CollectorHelper requires SKLib")
 
 local ROW_HEIGHT = 20
 local ROW_GAP = 2
@@ -24,7 +25,6 @@ local DEFAULT_ACCENT_COLOR = { 0.5, 0.5, 0.5, 1 }
 ---@field bgFile? string
 ---@field edgeFile? string
 ---@field edgeSize? number
----@field modernScrollBar? boolean
 ---@field themeColors? table
 
 ---@class CollectorHelper.ScrollableContent
@@ -89,36 +89,37 @@ function CollectorHelper:CreateRow(index, item, data, params, scrollChild, updat
             CollectorHelper:Print(currentItem.linkItem)
         end
     end)
-    if not themeColors then
-        CollectorHelper:ApplyElvUISkin(button)
-    end
-
-    local label = button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    label:SetPoint("LEFT", 2, 0)
-    label:SetJustifyH("LEFT")
-    if themeColors then
-        label:SetTextColor(unpack(themeColors.text))
-    end
+    local label = SKLib.UI:FontBuilder({
+        parent = button,
+        template = "GameFontNormal",
+        point = { "LEFT", button, "LEFT", 2, 0 },
+        justifyH = "LEFT",
+        color = themeColors and themeColors.text or SKLib.Theme.colors.text,
+    })
 
     local percentageButton = CreateFrame("Button", nil, button)
     percentageButton:SetSize(50, ROW_HEIGHT)
     percentageButton:SetPoint("RIGHT", 0, 0)
     percentageButton:EnableMouse(false)
-    local percentageText = percentageButton:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    percentageText:SetPoint("LEFT", 5, 0)
-    if themeColors then
-        percentageText:SetTextColor(unpack(themeColors.text))
-    end
+    local percentageText = SKLib.UI:FontBuilder({
+        parent = percentageButton,
+        template = "GameFontNormal",
+        layer = "ARTWORK",
+        point = { "LEFT", percentageButton, "LEFT", 5, 0 },
+        color = themeColors and themeColors.text or SKLib.Theme.colors.text,
+    })
 
     local quantityButton = CreateFrame("Button", nil, button)
     quantityButton:SetSize(35, ROW_HEIGHT)
     quantityButton:SetPoint("RIGHT", 0, 0)
     quantityButton:EnableMouse(false)
-    local quantityText = quantityButton:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    quantityText:SetPoint("LEFT", 5, 0)
-    if themeColors then
-        quantityText:SetTextColor(unpack(themeColors.text))
-    end
+    local quantityText = SKLib.UI:FontBuilder({
+        parent = quantityButton,
+        template = "GameFontNormal",
+        layer = "ARTWORK",
+        point = { "LEFT", quantityButton, "LEFT", 5, 0 },
+        color = themeColors and themeColors.text or SKLib.Theme.colors.text,
+    })
 
     local clearButton = CreateFrame("Button", nil, button)
     clearButton:SetSize(20, ROW_HEIGHT)
@@ -202,12 +203,8 @@ function CollectorHelper:CreateScrollableContent(params)
     assert(type(params.width) == "number" and params.width > 0, "CreateScrollableContent requires a positive width")
     assert(type(params.height) == "number" and params.height > 0, "CreateScrollableContent requires a positive height")
 
-    local scrollFrame
-    if params.modernScrollBar then
-        scrollFrame = CreateFrame("ScrollFrame", nil, params.parent)
-    else
-        scrollFrame = CreateFrame("ScrollFrame", nil, params.parent, "UIPanelScrollFrameTemplate")
-    end
+    local scrollFrame = CreateFrame("ScrollFrame", nil, params.parent, "UIPanelScrollFrameTemplate")
+    scrollFrame:EnableMouseWheel(true)
     local width = params.xwidth or params.width
     scrollFrame:SetSize(width, params.height)
     scrollFrame:SetPoint(params.point.pos, params.point.x, params.point.y)
@@ -222,9 +219,7 @@ function CollectorHelper:CreateScrollableContent(params)
     local updateRows
 
     local function updateScrollBar()
-        if params.modernScrollBar then
-            scrollFrame:RequestModernScrollBarUpdate()
-        elseif #currentData * ROW_SPACING + 10 > scrollFrame:GetHeight() then
+        if #currentData * ROW_SPACING + 10 > scrollFrame:GetHeight() then
             scrollFrame.ScrollBar:Show()
         else
             scrollFrame.ScrollBar:Hide()
@@ -298,10 +293,6 @@ function CollectorHelper:CreateScrollableContent(params)
         renderVisibleRows(true)
         updateScrollBar()
     end)
-
-    if params.modernScrollBar then
-        self:CreateModernScrollBar(scrollFrame)
-    end
 
     return {
         scrollFrame = scrollFrame,

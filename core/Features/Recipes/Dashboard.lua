@@ -1,12 +1,15 @@
 local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
+local SKLib = assert(_G.SKLib, "CollectorHelper requires SKLib")
 
 local COLORS = CollectorHelper.DASHBOARD_COLORS
 
 local function CreateLabel(parent, text, font, point)
-    local label = parent:CreateFontString(nil, "OVERLAY", font or "GameFontNormal")
-    label:SetPoint(point[1], point[2], point[3], point[4], point[5])
-    label:SetText(text or "")
-    return label
+    return SKLib.UI:FontBuilder({
+        parent = parent,
+        template = font or "GameFontNormal",
+        point = point,
+        text = text or "",
+    })
 end
 
 local function CreatePanel(parent, width, height)
@@ -48,7 +51,7 @@ local function CreateButton(parent, width, height, text)
 end
 
 function CollectorHelper:InitDashboardRecipeJournal(parent)
-    local title = CreateLabel(parent, "RECIPE JOURNAL", "GameFontNormalLarge",
+    local title = CreateLabel(parent, "Recipe journal", "GameFontNormalLarge",
         { "TOPLEFT", parent, "TOPLEFT", 0, -4 })
     title:SetTextColor(unpack(COLORS.text))
 
@@ -56,19 +59,19 @@ function CollectorHelper:InitDashboardRecipeJournal(parent)
         "GameFontHighlight", { "TOPLEFT", title, "BOTTOMLEFT", 0, -7 })
     subtitle:SetTextColor(unpack(COLORS.muted))
 
-    local characterHeader = CreateLabel(parent, "CHARACTERS", "GameFontNormal",
+    local characterHeader = CreateLabel(parent, "Characters", "GameFontNormal",
         { "TOPLEFT", parent, "TOPLEFT", 0, -50 })
     characterHeader:SetTextColor(unpack(COLORS.accent))
 
-    local characterScroll = CreateFrame("ScrollFrame", nil, parent)
+    local characterScroll = CreateFrame("ScrollFrame", nil, parent, "ScrollFrameTemplate")
     characterScroll:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, -72)
     characterScroll:SetPoint("BOTTOMLEFT", parent, "BOTTOMLEFT", 0, 0)
-    characterScroll:SetWidth(184)
+    characterScroll:SetWidth(156)
+    characterScroll:EnableMouseWheel(true)
 
     local characterContent = CreateFrame("Frame", nil, characterScroll)
-    characterContent:SetSize(164, 1)
+    characterContent:SetSize(156, 1)
     characterScroll:SetScrollChild(characterContent)
-    self:CreateModernScrollBar(characterScroll)
 
     local details = CreateFrame("Frame", nil, parent)
     details:SetPoint("TOPLEFT", parent, "TOPLEFT", 196, -96)
@@ -84,16 +87,16 @@ function CollectorHelper:InitDashboardRecipeJournal(parent)
     local detailSubtitle = CreateLabel(details, "", "GameFontHighlightSmall",
         { "TOPLEFT", detailTitle, "BOTTOMLEFT", 0, -6 })
     detailSubtitle:SetTextColor(unpack(COLORS.muted))
-    local primaryHeader = CreateLabel(details, "PRIMARY PROFESSIONS", "GameFontNormal",
+    local primaryHeader = CreateLabel(details, "Primary professions", "GameFontNormal",
         { "TOPLEFT", details, "TOPLEFT", 0, -58 })
     primaryHeader:SetTextColor(unpack(COLORS.accent))
-    local cookingHeader = CreateLabel(details, "COOKING", "GameFontNormal",
+    local cookingHeader = CreateLabel(details, "Cooking", "GameFontNormal",
         { "TOPLEFT", details, "TOPLEFT", 0, -278 })
     cookingHeader:SetTextColor(unpack(COLORS.accent))
 
     local deleteButton = CreateButton(details, 108, 28, "Delete data")
     deleteButton:SetPoint("TOPRIGHT", details, "TOPRIGHT", 0, 2)
-    deleteButton.label:SetFontObject("GameFontHighlightSmall")
+    deleteButton.label:SetFont(SKLib.Theme.fonts.interface, SKLib.Theme.typography.small, "")
     deleteButton.label:SetTextColor(1, 0.58, 0.52)
     deleteButton:SetBackdropColor(unpack(COLORS.panel))
     deleteButton:SetScript("OnEnter", function(widget)
@@ -176,7 +179,6 @@ function CollectorHelper:InitDashboardRecipeJournal(parent)
         end
         characterContent:SetHeight(math.max(yOffset - 6, 1))
         characterScroll:UpdateScrollChildRect()
-        characterScroll.UpdateModernScrollBar()
         if #names == 0 then
             selectedCharacter = nil
         end

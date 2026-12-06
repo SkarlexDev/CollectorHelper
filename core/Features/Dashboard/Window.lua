@@ -83,7 +83,7 @@ function CollectorHelper:InitDashboard()
     local header = CreateFrame("Frame", nil, frame)
     header:SetPoint("TOPLEFT", 14, -12)
     header:SetPoint("TOPRIGHT", -14, -12)
-    header:SetHeight(66)
+    header:SetHeight(58)
     header:EnableMouse(true)
     header:SetScript("OnMouseDown", function(_, button)
         if button == "LeftButton" then frame:StartMoving() end
@@ -96,9 +96,9 @@ function CollectorHelper:InitDashboard()
     logo:SetSize(54, 54)
     logo:SetPoint("LEFT", 4, 0)
     logo:SetTexture("Interface\\AddOns\\CollectorHelper\\core\\Media\\Textures\\Logo")
-    self:CreateDashboardLabel(header, "COLLECTOR HELPER", "GameFontNormalLarge",
+    self:CreateDashboardLabel(header, "Collector Helper", "GameFontNormalLarge",
         { "TOPLEFT", logo, "TOPRIGHT", 12, -3 }, COLORS.text)
-    self:CreateDashboardLabel(header, ("COLLECTION DASHBOARD  |cff54c9bb%s|r"):format(self.version or "unknown"),
+    self:CreateDashboardLabel(header, ("Collection dashboard  |cff54c9bb%s|r"):format(self.version or "unknown"),
         "GameFontHighlightSmall", { "TOPLEFT", logo, "TOPRIGHT", 12, -26 }, COLORS.muted)
 
     local closeButton = CreateFrame("Button", nil, header, "BackdropTemplate")
@@ -159,8 +159,8 @@ function CollectorHelper:InitDashboard()
     for index, entry in ipairs(NAVIGATION) do
         local pageID = entry.id
         local button = CreateFrame("Button", nil, sidebar, "BackdropTemplate")
-        button:SetSize(SIDEBAR_WIDTH - 16, 38)
-        button:SetPoint("TOPLEFT", 8, -12 - (index - 1) * 44)
+        button:SetSize(SIDEBAR_WIDTH - 16, 34)
+        button:SetPoint("TOPLEFT", 8, -12 - (index - 1) * 40)
         button:SetBackdrop({
             bgFile = "Interface\\Buttons\\WHITE8x8",
             edgeFile = "Interface\\Buttons\\WHITE8x8",
