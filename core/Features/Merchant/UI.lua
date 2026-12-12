@@ -1,6 +1,13 @@
 local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
 local SKLib = assert(_G.SKLib, "CollectorHelper requires SKLib")
 local COLORS = CollectorHelper.DASHBOARD_COLORS
+-- Cache frequently used globals for the merchant UI
+local math_max = math.max
+local math_floor = math.floor
+local table_insert = table.insert
+local unpack = unpack
+local ipairs = ipairs
+local pairs = pairs
 
 local PANEL_WIDTH = 370
 local HEADER_HEIGHT = 56

@@ -1,6 +1,15 @@
 local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
 local COLORS = CollectorHelper.DASHBOARD_COLORS
 
+-- Cache frequently used globals for the dashboard LFR page
+local math_floor = math.floor
+local math_max = math.max
+local math_min = math.min
+local table_insert = table.insert
+local unpack = unpack
+local ipairs = ipairs
+local pairs = pairs
+
 local EXPANSION_ORDER = {
     "Cataclysm",
     "Mists of Pandaria",
@@ -23,70 +32,6 @@ local EXPANSION_SIDEBAR_GAP = 12
 local EXPANSION_NAV_ROW_HEIGHT = 44
 local EXPANSION_NAV_ROW_GAP = 8
 local WAYPOINT_BUTTON_WIDTH = 32
-
-local journalInstanceIDsByMapID
-
-local function BuildJournalInstanceLookup()
-    if journalInstanceIDsByMapID then
-        return journalInstanceIDsByMapID
-    end
-
-    if not (EJ_GetNumTiers and EJ_GetCurrentTier and EJ_SelectTier and EJ_GetNumInstances
-        and EJ_GetInstanceByIndex) then
-        return {}
-    end
-
-    local journalIDsByMapID = {}
-    local currentTier = EJ_GetCurrentTier()
-    for tierIndex = 1, EJ_GetNumTiers() do
-        EJ_SelectTier(tierIndex)
-        for instanceIndex = 1, EJ_GetNumInstances() do
-            local journalInstanceID, _, _, _, _, _, _, _, _, _, mapID, _, isRaid =
-                EJ_GetInstanceByIndex(instanceIndex, true)
-            if isRaid and mapID then
-                journalIDsByMapID[mapID] = journalInstanceID
-            end
-        end
-    end
-
-    if currentTier and currentTier > 0 then
-        EJ_SelectTier(currentTier)
-    end
-
-    if next(journalIDsByMapID) then
-        journalInstanceIDsByMapID = journalIDsByMapID
-    end
-
-    return journalIDsByMapID
-end
-
-function CollectorHelper:GetLFRRaidArtwork(raidID)
-    if not raidID or not EJ_GetInstanceInfo then
-        return nil
-    end
-
-    local journalInstanceID
-    if C_EncounterJournal and C_EncounterJournal.GetInstanceForGameMap then
-        journalInstanceID = C_EncounterJournal.GetInstanceForGameMap(raidID)
-    end
-    if journalInstanceID == 0 then
-        journalInstanceID = nil
-    end
-    journalInstanceID = journalInstanceID or BuildJournalInstanceLookup()[raidID]
-    if not journalInstanceID then
-        return nil
-    end
-
-    local _, _, _, buttonImage1, loreImage, buttonImage2 = EJ_GetInstanceInfo(journalInstanceID)
-    if buttonImage1 and buttonImage1 ~= 0 then
-        return buttonImage1
-    elseif buttonImage2 and buttonImage2 ~= 0 then
-        return buttonImage2
-    elseif loreImage and loreImage ~= 0 then
-        return loreImage
-    end
-end
-
 local function StyleCard(card, hovered, complete)
     if hovered then
         card:SetBackdropColor(unpack(COLORS.panelHover))
@@ -266,7 +211,7 @@ function CollectorHelper:InitDashboardLFR(page, context)
 
                 local wingIDs = {}
                 for wingID in pairs(raid.wings) do
-                    table.insert(wingIDs, wingID)
+                    table_insert(wingIDs, wingID)
                 end
                 table.sort(wingIDs)
 

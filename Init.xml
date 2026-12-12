@@ -34,6 +34,7 @@
 	<Script file="core/Features/Dashboard/Widgets.lua"/>
 	<Script file="core/Features/Dashboard/Overview.lua"/>
 	<Script file="core/Features/Dashboard/Tools.lua"/>
+	<Script file="core/Features/Dashboard/LFR/Artwork.lua"/>
 	<Script file="core/Features/Dashboard/LFR.lua"/>
 	<Script file="core/Features/Dashboard/Preferences.lua"/>
 	<Script file="core/Features/Dashboard/Support.lua"/>

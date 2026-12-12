@@ -1,6 +1,13 @@
 local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
 
 local PANEL_WIDTH = 1120
+-- Cache frequently used globals for the dashboard window
+local math_floor = math.floor
+local math_max = math.max
+local table_insert = table.insert
+local unpack = unpack
+local ipairs = ipairs
+local pairs = pairs
 local PANEL_HEIGHT = 760
 local MIN_PANEL_WIDTH = 920
 local MIN_PANEL_HEIGHT = 620

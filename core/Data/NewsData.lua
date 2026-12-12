@@ -13,6 +13,15 @@ local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
 function CollectorHelper:InitNewsData()
     self.db.news = {
         {
+            "## 3.0.8",
+            "- Performance optimizations: cached globals and reduced table lookups across dashboard, merchant UI, and SKLib builders.",
+            "- Code split oversized Lua files into smaller modules (SKLib UI into Base/Widgets, LFRGossipLib data into per-expansion files, CollectorHelper LFR artwork separated, LFRInsight artwork separated).",
+            "- CollectorHelper dashboard LFR page artwork moved to core/Features/Dashboard/LFR/Artwork.lua.",
+            "- SKLib UI builders split into Core/UI/Base.lua and Core/UI/Widgets.lua.",
+            "- LFRGossipLib raid data split into one file per expansion under core/Data/.",
+            "- LFRInsight artwork/helpers moved to LFRArtwork.lua.",
+        },
+        {
             "## 3.0.7",
             "- Improved dashboard and merchant readability with one shared font and clearer supporting text.",
             "- Updated custom buttons and sliders to match the shared SKLib theme.",
