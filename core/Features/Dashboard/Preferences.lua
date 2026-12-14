@@ -1,5 +1,9 @@
 local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
+local SKLib = assert(_G.SKLib, "CollectorHelper requires SKLib")
 local COLORS = CollectorHelper.DASHBOARD_COLORS
+local TOGGLE_WIDTH = 38
+local TOGGLE_RIGHT_INSET = 24
+local DESCRIPTION_WIDTH_OFFSET = 16 + TOGGLE_WIDTH + TOGGLE_RIGHT_INSET + 16
 
 function CollectorHelper:InitDashboardPreferences(page, context)
     self:CreateDashboardLabel(page, "Your collection, your rules", "GameFontNormalLarge",
@@ -10,24 +14,42 @@ function CollectorHelper:InitDashboardPreferences(page, context)
 
     local switches = {
         {
-            "hideMerchantOwned",
-            "Hide collected items",
-            "In merchant lists, already-owned collectibles have their icon, name, and price hidden (supported merchant layouts may hide the whole row). Turn this off to browse owned items too; it does not change saved collection data.",
+            key = "hideMerchantOwned",
+            label = "Hide collected items",
+            description = "In merchant lists, already-owned collectibles have their icon, name, and price hidden (supported merchant layouts may hide the whole row). Turn this off to browse owned items too; it does not change saved collection data.",
+            onChanged = function()
+                if MerchantFrame and MerchantFrame:IsShown() then
+                    self:UpdateShop()
+                end
+            end,
         },
         {
-            "softCollect",
-            "Soft collection",
-            "For transmog, counts an appearance as collected when any source for that appearance is known, instead of requiring this exact item variant. This changes merchant ownership checks only; it does not unlock appearances or change recipe and housing tracking.",
+            key = "softCollect",
+            label = "Soft collection",
+            description = "For transmog, counts an appearance as collected when any source for that appearance is known, instead of requiring this exact item variant. This changes merchant ownership checks only; it does not unlock appearances or change recipe and housing tracking.",
+            onChanged = function()
+                if MerchantFrame and MerchantFrame:IsShown() then
+                    self:UpdateShop()
+                end
+            end,
         },
         {
-            "showCostFrame",
-            "Merchant cost panel",
-            "Shows CollectorHelper's themed panel beside the merchant: remaining costs, recipe sync, housing controls, and merchant actions. It appears only while a merchant is open; when collapsed, a small CH tab beside the merchant tabs reopens it.",
+            key = "showCostFrame",
+            label = "Merchant cost panel",
+            description = "Shows CollectorHelper's themed panel beside the merchant: remaining costs, recipe sync, housing controls, and merchant actions. It appears only while a merchant is open; when collapsed, a small CH tab beside the merchant tabs reopens it.",
+            onChanged = function(enabled)
+                if self.merchantFrameCost then
+                    self:SetMerchantPanelShown(enabled)
+                end
+            end,
         },
         {
-            "showMinimapButton",
-            "Minimap button",
-            "Shows the CollectorHelper launcher near your minimap. Left-click opens the dashboard, right-click opens Preferences, and you can drag the icon to reposition it.",
+            key = "showMinimapButton",
+            label = "Minimap button",
+            description = "Shows the CollectorHelper launcher near your minimap. Left-click opens the dashboard, right-click opens Preferences, and you can drag the icon to reposition it.",
+            onChanged = function()
+                self:UpdateMinimapButtonVisibility()
+            end,
         },
     }
 
@@ -35,7 +57,10 @@ function CollectorHelper:InitDashboardPreferences(page, context)
     local rows = {}
     local descriptions = {}
     for index, setting in ipairs(switches) do
-        local settingKey, title, descriptionText = setting[1], setting[2], setting[3]
+        local settingKey = setting.key
+        local title = setting.label
+        local descriptionText = setting.description
+        local onChanged = setting.onChanged
         local row = self:CreateDashboardBackdrop(page, nil, context.contentWidth, 92,
             { "TOPLEFT", page, "TOPLEFT", 0, -72 - (index - 1) * 100 }, COLORS.panel)
         rows[#rows + 1] = row
@@ -43,60 +68,42 @@ function CollectorHelper:InitDashboardPreferences(page, context)
             { "TOPLEFT", row, "TOPLEFT", 16, -14 }, COLORS.text)
         local description = self:CreateDashboardLabel(row, descriptionText, "GameFontHighlightSmall",
             { "TOPLEFT", row, "TOPLEFT", 16, -36 }, COLORS.muted)
-        description:SetWidth(math.max(context.contentWidth - 166, 1))
+        description:SetWidth(math.max(context.contentWidth - DESCRIPTION_WIDTH_OFFSET, 1))
         description:SetJustifyH("LEFT")
         description:SetWordWrap(true)
         descriptions[#descriptions + 1] = description
 
-        local toggle = CreateFrame("Button", nil, row, "BackdropTemplate")
-        toggle:SetSize(104, 32)
-        toggle:SetPoint("RIGHT", row, "RIGHT", -14, 0)
-        toggle:SetBackdrop({
-            bgFile = "Interface\\Buttons\\WHITE8x8",
-            edgeFile = "Interface\\Buttons\\WHITE8x8",
-            edgeSize = 1,
-            insets = { left = 1, right = 1, top = 1, bottom = 1 },
+        local toggleRow, refreshToggle = SKLib.UI:ToggleBuilder({
+            parent = row,
+            width = TOGGLE_WIDTH,
+            height = 20,
+            point = { "RIGHT", row, "RIGHT", -TOGGLE_RIGHT_INSET, 0 },
+            switchWidth = TOGGLE_WIDTH,
+            switchRightInset = 0,
+            label = "",
+            labelRightPadding = 0,
+            getValue = function() return settings[settingKey] == true end,
+            onValueChanged = function(enabled)
+                settings[settingKey] = enabled
+                self.db.settings = settings
+                onChanged(enabled)
+            end,
+            switchOnColor = COLORS.accent,
+            thumbOnColor = COLORS.text,
+            switchOffColor = COLORS.background,
+            thumbOffColor = COLORS.muted,
+            background = COLORS.panelRaised,
+            border = COLORS.border,
         })
-        toggle:SetBackdropBorderColor(unpack(COLORS.border))
-
-        local toggleLabel = self:CreateDashboardLabel(toggle, "", "GameFontNormal",
-            { "CENTER", toggle, "CENTER", 0, 0 }, COLORS.text)
-        local function RefreshToggle()
-            local enabled = settings[settingKey] == true
-            toggle:SetBackdropColor(unpack(enabled and COLORS.green or COLORS.panelHover))
-            toggleLabel:SetText(enabled and "ENABLED" or "DISABLED")
-        end
-        refreshers[#refreshers + 1] = RefreshToggle
-
-        toggle:SetScript("OnClick", function()
-            settings[settingKey] = not settings[settingKey]
-            self.db.settings = settings
-            RefreshToggle()
-            if settingKey == "showCostFrame" and self.merchantFrameCost then
-                self:SetMerchantPanelShown(settings.showCostFrame)
-            end
-            if settingKey == "showMinimapButton" then
-                self:UpdateMinimapButtonVisibility()
-            end
-            if (settingKey == "hideMerchantOwned" or settingKey == "softCollect")
-                and MerchantFrame and MerchantFrame:IsShown() then
-                self:UpdateShop()
-            end
-        end)
-        toggle:SetScript("OnEnter", function()
-            toggle:SetBackdropBorderColor(unpack(COLORS.accent))
-        end)
-        toggle:SetScript("OnLeave", function()
-            toggle:SetBackdropBorderColor(unpack(COLORS.border))
-        end)
-        RefreshToggle()
+        refreshers[#refreshers + 1] = refreshToggle
+        refreshToggle()
     end
 
     self.dashboardSettingRefreshers = refreshers
     return function(width)
         for index, row in ipairs(rows) do
             row:SetWidth(width)
-            descriptions[index]:SetWidth(math.max(width - 166, 1))
+            descriptions[index]:SetWidth(math.max(width - DESCRIPTION_WIDTH_OFFSET, 1))
         end
     end
 end

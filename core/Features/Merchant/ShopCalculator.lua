@@ -145,6 +145,11 @@ function CollectorHelper:UpdateShop()
     end
     self:UpdateMerchantLayout()
 
+    -- Update AH empty state when items change
+    if self.UpdateAHEmptyState then
+        self:UpdateAHEmptyState()
+    end
+
     local sortedIndices = {}
     for idx in pairs(initialItemIndexMap) do
         table.insert(sortedIndices, idx)

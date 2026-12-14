@@ -1,4 +1,5 @@
 local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
+local SKLib = assert(_G.SKLib, "CollectorHelper requires SKLib")
 local COLORS = CollectorHelper.DASHBOARD_COLORS
 
 -- Cache frequently used globals for the dashboard LFR page
@@ -27,8 +28,9 @@ local CARD_BACKDROP = {
     insets = { left = 1, right = 1, top = 1, bottom = 1 },
 }
 
-local EXPANSION_SIDEBAR_WIDTH = 190
-local EXPANSION_SIDEBAR_GAP = 12
+local EXPANSION_SIDEBAR_WIDTH = 176
+local EXPANSION_SIDEBAR_GAP = 10
+local LFR_CONTENT_RIGHT_INSET = 16
 local EXPANSION_NAV_ROW_HEIGHT = 44
 local EXPANSION_NAV_ROW_GAP = 8
 local WAYPOINT_BUTTON_WIDTH = 32
@@ -103,17 +105,30 @@ function CollectorHelper:InitDashboardLFR(page, context)
     expansionSidebar:SetBackdrop(CARD_BACKDROP)
     expansionSidebar:SetBackdropColor(unpack(COLORS.panel))
     expansionSidebar:SetBackdropBorderColor(unpack(COLORS.border))
+    -- Rounded corners for consistency with dashboard styling
+    local mask = expansionSidebar:CreateMaskTexture()
+    mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    mask:SetPoint("TOPLEFT", expansionSidebar, "TOPLEFT", 6, -6)
+    mask:SetPoint("BOTTOMRIGHT", expansionSidebar, "BOTTOMRIGHT", -6, 6)
+    local inner = expansionSidebar:CreateTexture(nil, "ARTWORK")
+    inner:SetColorTexture(0, 0, 0, 0)
+    inner:SetAllPoints(expansionSidebar)
+    inner:AddMaskTexture(mask)
     self:CreateDashboardLabel(expansionSidebar, "Expansions", "GameFontNormal",
         { "TOPLEFT", expansionSidebar, "TOPLEFT", 12, -12 }, COLORS.text)
 
-    local scroll = CreateFrame("ScrollFrame", nil, page, "ScrollFrameTemplate")
+    local scroll = CreateFrame("ScrollFrame", nil, page)
     scroll:SetPoint("TOPLEFT", page, "TOPLEFT",
         EXPANSION_SIDEBAR_WIDTH + EXPANSION_SIDEBAR_GAP, -68)
-    scroll:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", -28, 0)
-    scroll:EnableMouseWheel(true)
+    scroll:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", -20, 0)
     local content = CreateFrame("Frame", nil, scroll)
     content:SetSize(1, 1)
     scroll:SetScrollChild(content)
+
+    local lfrScrollbar = SKLib.UI:ScrollbarBuilder({
+        scrollFrame = scroll,
+        parent = page,
+    })
 
     local sections = {}
     for _, expansionName in ipairs(EXPANSION_ORDER) do
@@ -324,7 +339,8 @@ function CollectorHelper:InitDashboardLFR(page, context)
     end)
 
     local function Layout(width)
-        local cardWidth = math.max(width, 1)
+        local viewportWidth = math.max(width, 1)
+        local cardWidth = math.max(viewportWidth - LFR_CONTENT_RIGHT_INSET, 1)
         local yOffset = 8
 
         for _, section in ipairs(sections) do
@@ -332,10 +348,14 @@ function CollectorHelper:InitDashboardLFR(page, context)
             section.heading:ClearAllPoints()
             section.heading:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -yOffset)
             section.summary:ClearAllPoints()
-            section.summary:SetPoint("TOPRIGHT", content, "TOPRIGHT", -2, -yOffset - 2)
+            section.summary:SetPoint("TOPRIGHT", content, "TOPRIGHT",
+                -LFR_CONTENT_RIGHT_INSET, -yOffset - 2)
+            section.summary:SetWidth(math.min(200, math.max(cardWidth * 0.45, 1)))
+            section.summary:SetJustifyH("RIGHT")
             section.rule:ClearAllPoints()
             section.rule:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -yOffset - 24)
-            section.rule:SetPoint("TOPRIGHT", content, "TOPRIGHT", 0, -yOffset - 24)
+            section.rule:SetPoint("TOPRIGHT", content, "TOPRIGHT",
+                -LFR_CONTENT_RIGHT_INSET, -yOffset - 24)
             yOffset = yOffset + 36
 
             for _, raidCard in ipairs(section.raids) do
@@ -364,8 +384,9 @@ function CollectorHelper:InitDashboardLFR(page, context)
             yOffset = yOffset + 10
         end
 
-        content:SetSize(width, math.max(yOffset, 1))
+        content:SetSize(viewportWidth, math.max(yOffset, 1))
         scroll:UpdateScrollChildRect()
+        lfrScrollbar:Update()
         if activeSection then
             scroll:SetVerticalScroll(math.min(activeSection.scrollY, scroll:GetVerticalScrollRange()))
         end
@@ -431,9 +452,17 @@ function CollectorHelper:InitDashboardLFR(page, context)
     end
 
     local function Resize(width)
-        Layout(math.max(width - EXPANSION_SIDEBAR_WIDTH - EXPANSION_SIDEBAR_GAP - 28, 1))
+        local viewportWidth = scroll:GetWidth()
+        if viewportWidth <= 0 then
+            viewportWidth = width - EXPANSION_SIDEBAR_WIDTH - EXPANSION_SIDEBAR_GAP - 20
+        end
+        Layout(viewportWidth)
         self:RefreshLFRData()
     end
+
+    scroll:HookScript("OnSizeChanged", function()
+        Layout(scroll:GetWidth())
+    end)
 
     Resize(context.contentWidth)
     return Resize

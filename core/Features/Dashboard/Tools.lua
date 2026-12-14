@@ -45,10 +45,13 @@ function CollectorHelper:InitDashboardTools(page, context)
             function() self:ShowDashboardPage("settings") end },
     }
 
+    local CARD_HEIGHT = 76
+    local CARD_ROW_GAP = 84
+
     local toolCards = {}
     for index, card in ipairs(cards) do
         toolCards[index] = self:CreateDashboardCard(page, 0, -68,
-            math.max((context.contentWidth - 12) / 2, 1), 76,
+            math.max((context.contentWidth - 12) / 2, 1), CARD_HEIGHT,
             card[1], card[2], card[3], card[4])
     end
 
@@ -60,7 +63,7 @@ function CollectorHelper:InitDashboardTools(page, context)
             card:SetWidth(cardWidth)
             card:ClearAllPoints()
             card:SetPoint("TOPLEFT", page, "TOPLEFT",
-                column * (cardWidth + 12), -68 - row * 84)
+                column * (cardWidth + 12), -68 - row * CARD_ROW_GAP)
             card.titleText:SetWidth(math.max(cardWidth - 72, 1))
             card.descriptionText:SetWidth(math.max(cardWidth - 72, 1))
         end

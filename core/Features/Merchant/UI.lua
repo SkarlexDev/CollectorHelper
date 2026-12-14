@@ -234,13 +234,13 @@ function CollectorHelper:InitMerchantUI()
     )
     local housingDescription = CreateLabel(self.housingFrame, "Housing duplicates", "GameFontNormalSmall",
         { "LEFT", self.housingFrame, "LEFT", 12, 0 }, COLORS.text)
-    housingDescription:SetWidth(112)
+    housingDescription:SetWidth(120)
     housingDescription:SetJustifyH("LEFT")
 
     self.housingSlider = self:SliderBuilder({
         sliderName = "CollectorHelper_HousingSlider",
         parent = self.housingFrame,
-        width = 168,
+        width = math.max(PANEL_WIDTH - 180, 120),
         height = 20,
         point = { pos = "RIGHT", x = -14, y = 0 },
         min = 1,
@@ -342,6 +342,7 @@ function CollectorHelper:InitMerchantUI()
             self:UpdateShop()
             self.ahFrame:Show()
             self.ahScrollableContent.UpdateRows(self.db.ahItems)
+            self:UpdateAHEmptyState()
         end
     )
     self.ahTrackButton:ClearAllPoints()
@@ -352,6 +353,7 @@ function CollectorHelper:InitMerchantUI()
         "CollectorHelper_HousingExpand",
         "Housing",
         "housing-dashboard-homestone-icon",
+        --"Interface\\Icons\\INV_Misc_House_01",
         ACTION_CARD_WIDTH,
         COLORS.panelRaised,
         COLORS.accentSoft,

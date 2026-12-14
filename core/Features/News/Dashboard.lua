@@ -35,14 +35,17 @@ function CollectorHelper:InitDashboardNews(parent)
     scrollSurface:SetBackdropColor(unpack(COLORS.background))
     scrollSurface:SetBackdropBorderColor(unpack(COLORS.border))
 
-    local scroll = CreateFrame("ScrollFrame", nil, parent, "ScrollFrameTemplate")
+    local scroll = CreateFrame("ScrollFrame", nil, parent)
     scroll:SetPoint("TOPLEFT", scrollSurface, "TOPLEFT", 10, -10)
-    scroll:SetPoint("BOTTOMRIGHT", scrollSurface, "BOTTOMRIGHT", -28, 10)
-    scroll:EnableMouseWheel(true)
+    scroll:SetPoint("BOTTOMRIGHT", scrollSurface, "BOTTOMRIGHT", -20, 10)
 
     local content = CreateFrame("Frame", nil, scroll)
     content:SetSize(1, 1)
     scroll:SetScrollChild(content)
+    local scrollbar = SKLib.UI:ScrollbarBuilder({
+        scrollFrame = scroll,
+        parent = parent,
+    })
 
     local cards = {}
     for versionIndex, versionData in ipairs(self.db.news or {}) do
@@ -73,14 +76,17 @@ function CollectorHelper:InitDashboardNews(parent)
         heading:SetTextColor(unpack(versionIndex == 1 and COLORS.accent or COLORS.text))
 
         local noteLabels = {}
+        local noteOffset = 48
         for noteIndex, note in ipairs(notes) do
             local label = CreateLabel(card, note, "GameFontHighlight",
-                { "TOPLEFT", card, "TOPLEFT", 20, -48 })
+                { "TOPLEFT", card, "TOPLEFT", 20, -noteOffset })
             label:SetJustifyH("LEFT")
             label:SetWordWrap(true)
+            local labelHeight = math.max(label:GetStringHeight(), 18)
+            noteOffset = noteOffset + labelHeight + 8
             noteLabels[#noteLabels + 1] = label
         end
-        cards[#cards + 1] = { frame = card, heading = heading, notes = noteLabels }
+        cards[#cards + 1] = { frame = card, heading = heading, notes = noteLabels, noteOffset = noteOffset }
     end
 
     local function RefreshLayout()
@@ -107,6 +113,7 @@ function CollectorHelper:InitDashboardNews(parent)
         end
         content:SetHeight(math.max(yOffset, 1))
         scroll:UpdateScrollChildRect()
+        scrollbar:Update()
         scroll:SetVerticalScroll(0)
     end
 

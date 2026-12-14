@@ -1,5 +1,6 @@
 local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
 local SKLib = assert(_G.SKLib, "CollectorHelper requires SKLib")
+local COLORS = CollectorHelper.DASHBOARD_COLORS or {}
 
 local ROW_HEIGHT = 20
 local ROW_GAP = 2
@@ -203,8 +204,7 @@ function CollectorHelper:CreateScrollableContent(params)
     assert(type(params.width) == "number" and params.width > 0, "CreateScrollableContent requires a positive width")
     assert(type(params.height) == "number" and params.height > 0, "CreateScrollableContent requires a positive height")
 
-    local scrollFrame = CreateFrame("ScrollFrame", nil, params.parent, "UIPanelScrollFrameTemplate")
-    scrollFrame:EnableMouseWheel(true)
+    local scrollFrame = CreateFrame("ScrollFrame", nil, params.parent)
     local width = params.xwidth or params.width
     scrollFrame:SetSize(width, params.height)
     scrollFrame:SetPoint(params.point.pos, params.point.x, params.point.y)
@@ -213,18 +213,22 @@ function CollectorHelper:CreateScrollableContent(params)
     scrollChild:SetSize(width, 1)
     scrollFrame:SetScrollChild(scrollChild)
 
+    local scrollbar = SKLib.UI:ScrollbarBuilder({
+        scrollFrame = scrollFrame,
+        parent = params.parent,
+        width = 8,
+        trackColor = params.themeColors and params.themeColors.background or COLORS.background,
+        trackAlpha = 0.18,
+        thumbColor = params.themeColors and params.themeColors.accentSoft or COLORS.accentSoft,
+        thumbHoverColor = params.themeColors and params.themeColors.accent or COLORS.accent,
+        thumbAlpha = 0.35,
+        thumbHoverAlpha = 0.85,
+    })
+
     local rows = {}
     local currentData = {}
     local lastFirstIndex
     local updateRows
-
-    local function updateScrollBar()
-        if #currentData * ROW_SPACING + 10 > scrollFrame:GetHeight() then
-            scrollFrame.ScrollBar:Show()
-        else
-            scrollFrame.ScrollBar:Hide()
-        end
-    end
 
     local function clampScrollPosition()
         local maxScroll = math.max(0, #currentData * ROW_SPACING - scrollFrame:GetHeight())
@@ -281,7 +285,7 @@ function CollectorHelper:CreateScrollableContent(params)
 
         lastFirstIndex = nil
         renderVisibleRows(true)
-        updateScrollBar()
+        scrollbar:Update()
     end
 
     scrollFrame:HookScript("OnVerticalScroll", function()
@@ -291,7 +295,6 @@ function CollectorHelper:CreateScrollableContent(params)
         clampScrollPosition()
         lastFirstIndex = nil
         renderVisibleRows(true)
-        updateScrollBar()
     end)
 
     return {

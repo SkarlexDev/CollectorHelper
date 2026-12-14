@@ -13,6 +13,16 @@ local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
 function CollectorHelper:InitNewsData()
     self.db.news = {
         {
+            "## 3.0.9",
+            "- Dashboard UI modernized: larger panel (1280x820), rounded corners, section headers with accent stripes, and stat cards with progress bars.",
+            "- Preferences rebuilt with SKLib themed toggle switches and live callbacks (merchant panel, minimap button, shop refresh).",
+            "- Recipe journal adds empty state overlay (\"No character data yet\") and SKLib scrollbars; LFR page gets custom scrollbars and artwork moved to dedicated Artwork.lua.",
+            "- Auction House list adds empty state (\"No tracked items\") with guidance text.",
+            "- ScrollableList and dashboard pages replace Blizzard scroll frame templates with themed SKLib scrollbars.",
+            "- Performance: cached globals across dashboard, merchant UI, recipes, LFR, and scrollable list.",
+            "- Code split: new Icons.lua, Visuals.lua, and LFR/Artwork.lua modules; removed DEV helper files.",
+        },
+        {
             "## 3.0.8",
             "- Performance optimizations: cached globals and reduced table lookups across dashboard, merchant UI, and SKLib builders.",
             "- Code split oversized Lua files into smaller modules (SKLib UI into Base/Widgets, LFRGossipLib data into per-expansion files, CollectorHelper LFR artwork separated, LFRInsight artwork separated).",

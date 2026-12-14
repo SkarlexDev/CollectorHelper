@@ -1,16 +1,20 @@
 local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
+local SKLib = assert(_G.SKLib, "CollectorHelper requires SKLib")
 local COLORS = CollectorHelper.DASHBOARD_COLORS
 
 function CollectorHelper:InitDashboardOverview(page, context)
-    local overviewScroll = CreateFrame("ScrollFrame", nil, page, "ScrollFrameTemplate")
+    local overviewScroll = CreateFrame("ScrollFrame", nil, page)
     overviewScroll:SetPoint("TOPLEFT", page, "TOPLEFT", 0, 0)
-    overviewScroll:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", -28, 0)
-    overviewScroll:EnableMouseWheel(true)
+    overviewScroll:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", -20, 0)
 
     local overview = CreateFrame("Frame", nil, overviewScroll)
-    local initialWidth = math.max(context.contentWidth - 28, 1)
+    local initialWidth = math.max(context.contentWidth - 20, 1)
     overview:SetSize(initialWidth, 632)
     overviewScroll:SetScrollChild(overview)
+    local scrollbar = SKLib.UI:ScrollbarBuilder({
+        scrollFrame = overviewScroll,
+        parent = page,
+    })
 
     local hero = self:CreateDashboardBackdrop(overview, nil, initialWidth, 104,
         { "TOPLEFT", overview, "TOPLEFT", 0, 0 }, COLORS.panel)
@@ -46,33 +50,37 @@ function CollectorHelper:InitDashboardOverview(page, context)
     self:CreateDashboardLabel(overview, "Quick access", "GameFontNormal",
         { "TOPLEFT", overview, "TOPLEFT", 0, -228 }, COLORS.accent)
 
+    local CARD_HEIGHT = 76
+    local CARD_GAP = 12
+    local CARD_ROW_GAP = 86
+
     local overviewCards = {
-        self:CreateDashboardCard(overview, 0, -250, math.max((initialWidth - 12) / 2, 1), 76,
+        self:CreateDashboardCard(overview, 0, -250, math.max((initialWidth - 12) / 2, 1), CARD_HEIGHT,
             "Interface\\Icons\\INV_Misc_Book_09", "Recipe journal",
             "Sync professions and browse character progress.",
             function() self:ShowDashboardPage("recipes") end),
-        self:CreateDashboardCard(overview, 0, -250, math.max((initialWidth - 12) / 2, 1), 76,
+        self:CreateDashboardCard(overview, 0, -250, math.max((initialWidth - 12) / 2, 1), CARD_HEIGHT,
             "Interface\\Icons\\INV_Misc_Coin_01", "Auction house list",
             "Review the items you still need to buy.",
             function()
                 context.frame:Hide()
                 self.ahFrame:Show()
             end),
-        self:CreateDashboardCard(overview, 0, -336, math.max((initialWidth - 12) / 2, 1), 76,
+        self:CreateDashboardCard(overview, 0, -250 - CARD_ROW_GAP, math.max((initialWidth - 12) / 2, 1), CARD_HEIGHT,
             "Interface\\Icons\\INV_Misc_Note_01", "Latest changes",
             ("See what changed in version %s."):format(self.version or "unknown"),
             function() self:ShowDashboardPage("news") end),
-        self:CreateDashboardCard(overview, 0, -336, math.max((initialWidth - 12) / 2, 1), 76,
+        self:CreateDashboardCard(overview, 0, -250 - CARD_ROW_GAP, math.max((initialWidth - 12) / 2, 1), CARD_HEIGHT,
             "Interface\\Icons\\Trade_Engineering", "Fine-tune your setup",
             "Adjust collection and merchant preferences.",
             function() self:ShowDashboardPage("settings") end),
-        self:CreateDashboardCard(overview, 0, -422, math.max((initialWidth - 12) / 2, 1), 76,
+        self:CreateDashboardCard(overview, 0, -250 - 2 * CARD_ROW_GAP, math.max((initialWidth - 12) / 2, 1), CARD_HEIGHT,
             "Interface\\Icons\\INV_Misc_Map_01", "LFR data",
             "Browse raid wings, track progress, and navigate to supported NPCs.",
             function() self:ShowDashboardPage("lfr") end),
     }
 
-    local commandPanelTop = 250 + math.ceil(#overviewCards / 2) * 86 + 10
+    local commandPanelTop = 250 + math.ceil(#overviewCards / 2) * CARD_ROW_GAP + CARD_GAP
     local commandPanel = self:CreateDashboardBackdrop(overview, nil, math.max(initialWidth - 16, 1), 168,
         { "TOPLEFT", overview, "TOPLEFT", 0, -commandPanelTop }, COLORS.panel)
     self:CreateDashboardLabel(commandPanel, "Slash commands", "GameFontNormal",
@@ -93,11 +101,12 @@ function CollectorHelper:InitDashboardOverview(page, context)
     commandList:SetSpacing(2)
 
     return function(width)
-        local overviewWidth = math.max(width - 28, 1)
+        local overviewWidth = math.max(width - 20, 1)
         hero:SetWidth(overviewWidth)
         overview:SetWidth(overviewWidth)
         overview:SetHeight(math.max(page:GetHeight(), commandPanelTop + 176))
         overviewScroll:UpdateScrollChildRect()
+        scrollbar:Update()
         statCard:SetWidth(overviewWidth)
         detail:SetWidth(math.max(overviewWidth - 31, 1))
         commandPanel:SetWidth(overviewWidth)
@@ -110,7 +119,7 @@ function CollectorHelper:InitDashboardOverview(page, context)
             local row = math.floor((index - 1) / 2)
             card:SetWidth(cardWidth)
             card:ClearAllPoints()
-            card:SetPoint("TOPLEFT", overview, "TOPLEFT", column * (cardWidth + 12), -250 - row * 86)
+            card:SetPoint("TOPLEFT", overview, "TOPLEFT", column * (cardWidth + 12), -250 - row * CARD_ROW_GAP)
             card.titleText:SetWidth(math.max(cardWidth - 72, 1))
             card.descriptionText:SetWidth(math.max(cardWidth - 72, 1))
         end

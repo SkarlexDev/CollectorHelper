@@ -198,15 +198,19 @@ function CollectorHelper:RefreshRecipeProfessionTiles(
         detailWidth = parent:GetWidth() - 208
     end
     local tileWidth = math.max(detailWidth, 190)
+    local TILE_HEIGHT = 92
+    local TILE_GAP = 12
+    local FIRST_TILE_Y = -78
     -- Keep two primary slots and one cooking slot stable even when a profession is missing.
+    local COOKING_EXTRA_GAP = 20
     local slots = {
-        { professionName = primaryNames[1], placeholder = "Empty profession slot", y = -78 },
-        { professionName = primaryNames[2], placeholder = "Empty profession slot", y = -178 },
-        { professionName = cookingName, placeholder = "Empty cooking slot", y = -298 },
+        { professionName = primaryNames[1], placeholder = "Empty profession slot", y = FIRST_TILE_Y },
+        { professionName = primaryNames[2], placeholder = "Empty profession slot", y = FIRST_TILE_Y - (TILE_HEIGHT + TILE_GAP) },
+        { professionName = cookingName, placeholder = "Empty cooking slot", y = FIRST_TILE_Y - 2 * (TILE_HEIGHT + TILE_GAP) - COOKING_EXTRA_GAP },
     }
     for index, slot in ipairs(slots) do
         local tile = self:EnsureRecipeProfessionTile(details, professionTiles, index)
-        tile:SetSize(tileWidth, 92)
+        tile:SetSize(tileWidth, TILE_HEIGHT)
         local textWidth = math.max(tileWidth - 190, 1)
         tile.name:SetWidth(textWidth)
         tile.progress:SetWidth(textWidth)

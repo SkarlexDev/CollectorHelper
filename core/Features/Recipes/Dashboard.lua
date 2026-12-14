@@ -63,15 +63,18 @@ function CollectorHelper:InitDashboardRecipeJournal(parent)
         { "TOPLEFT", parent, "TOPLEFT", 0, -50 })
     characterHeader:SetTextColor(unpack(COLORS.accent))
 
-    local characterScroll = CreateFrame("ScrollFrame", nil, parent, "ScrollFrameTemplate")
+    local characterScroll = CreateFrame("ScrollFrame", nil, parent)
     characterScroll:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, -72)
     characterScroll:SetPoint("BOTTOMLEFT", parent, "BOTTOMLEFT", 0, 0)
     characterScroll:SetWidth(156)
-    characterScroll:EnableMouseWheel(true)
 
     local characterContent = CreateFrame("Frame", nil, characterScroll)
     characterContent:SetSize(156, 1)
     characterScroll:SetScrollChild(characterContent)
+    local characterScrollbar = SKLib.UI:ScrollbarBuilder({
+        scrollFrame = characterScroll,
+        parent = parent,
+    })
 
     local details = CreateFrame("Frame", nil, parent)
     details:SetPoint("TOPLEFT", parent, "TOPLEFT", 196, -96)
@@ -91,7 +94,7 @@ function CollectorHelper:InitDashboardRecipeJournal(parent)
         { "TOPLEFT", details, "TOPLEFT", 0, -58 })
     primaryHeader:SetTextColor(unpack(COLORS.accent))
     local cookingHeader = CreateLabel(details, "Cooking", "GameFontNormal",
-        { "TOPLEFT", details, "TOPLEFT", 0, -278 })
+        { "TOPLEFT", details, "TOPLEFT", 0, -286 })
     cookingHeader:SetTextColor(unpack(COLORS.accent))
 
     local deleteButton = CreateButton(details, 108, 28, "Delete data")
@@ -114,6 +117,32 @@ function CollectorHelper:InitDashboardRecipeJournal(parent)
             StaticPopup_Show("COLLECTORHELPER_DELETE_RECIPE_DATA", selectedCharacter, nil, selectedCharacter)
         end
     end)
+
+    -- Empty state overlay
+    local emptyState = CreateFrame("Frame", nil, details, "BackdropTemplate")
+    emptyState:SetAllPoints(details)
+    emptyState:SetBackdrop({
+        bgFile = "Interface\\Buttons\\WHITE8x8",
+        edgeFile = "Interface\\Buttons\\WHITE8x8",
+        edgeSize = 1,
+        insets = { left = 1, right = 1, top = 1, bottom = 1 },
+    })
+    emptyState:SetBackdropColor(unpack(COLORS.panel))
+    emptyState:SetBackdropBorderColor(unpack(COLORS.border))
+    local emptyIcon = emptyState:CreateTexture(nil, "ARTWORK")
+    emptyIcon:SetSize(48, 48)
+    emptyIcon:SetPoint("CENTER", emptyState, "CENTER", 0, 20)
+    emptyIcon:SetTexture(CollectorHelper.ICONS and CollectorHelper.ICONS.CATEGORY.empty or "Interface\\Icons\\INV_Misc_QuestionMark")
+    local emptyLabel = CreateLabel(emptyState, "No character data yet", "GameFontNormal",
+        { "CENTER", emptyState, "CENTER", 0, -20 })
+    emptyLabel:SetTextColor(unpack(COLORS.muted))
+    local emptySub = CreateLabel(emptyState, "Open the dashboard and visit a profession trainer to begin tracking recipes.",
+        "GameFontHighlightSmall", { "CENTER", emptyState, "CENTER", 0, -44 })
+    emptySub:SetTextColor(unpack(COLORS.muted))
+    emptySub:SetWidth(300)
+    emptySub:SetJustifyH("CENTER")
+    emptySub:SetWordWrap(true)
+    emptyState:Hide()
 
     -- Reuse character buttons and size them to wrapped names to avoid truncation.
     local function RefreshCharacters()
@@ -179,6 +208,7 @@ function CollectorHelper:InitDashboardRecipeJournal(parent)
         end
         characterContent:SetHeight(math.max(yOffset - 6, 1))
         characterScroll:UpdateScrollChildRect()
+        characterScrollbar:Update()
         if #names == 0 then
             selectedCharacter = nil
         end
@@ -217,6 +247,9 @@ function CollectorHelper:InitDashboardRecipeJournal(parent)
         local characterData = selectedCharacter and recipeCollected[selectedCharacter]
         detailTitle:SetText(selectedCharacter or "No character data yet")
         deleteButton:SetShown(characterData ~= nil)
+
+        local hasData = characterData ~= nil and next(characterData) ~= nil
+        emptyState:SetShown(not hasData)
 
         local isCurrentCharacter = selectedCharacter == self.player
         detailSubtitle:SetText(isCurrentCharacter
