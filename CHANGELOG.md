@@ -1,4 +1,6 @@
 # CollectorHelper
+## 3.1.0
+- Game version update
 ## 3.0.9
 - Dashboard UI modernized: larger panel (1280x820), rounded corners, section headers with accent stripes, and stat cards with progress bars.
 - Preferences rebuilt with SKLib themed toggle switches and live callbacks (merchant panel, minimap button, shop refresh).

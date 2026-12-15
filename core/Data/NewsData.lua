@@ -13,6 +13,10 @@ local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
 function CollectorHelper:InitNewsData()
     self.db.news = {
         {
+            "## 3.1.0",
+            "- Game version updated.",
+        },
+        {
             "## 3.0.9",
             "- Dashboard UI modernized: larger panel (1280x820), rounded corners, section headers with accent stripes, and stat cards with progress bars.",
             "- Preferences rebuilt with SKLib themed toggle switches and live callbacks (merchant panel, minimap button, shop refresh).",
