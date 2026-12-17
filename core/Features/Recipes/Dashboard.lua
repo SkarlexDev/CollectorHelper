@@ -99,7 +99,7 @@ function CollectorHelper:InitDashboardRecipeJournal(parent)
 
     local deleteButton = CreateButton(details, 108, 28, "Delete data")
     deleteButton:SetPoint("TOPRIGHT", details, "TOPRIGHT", 0, 2)
-    deleteButton.label:SetFont(SKLib.Theme.fonts.interface, SKLib.Theme.typography.small, "")
+    --deleteButton.label:SetFont(SKLib.Theme.fonts.interface, SKLib.Theme.typography.small, "")
     deleteButton.label:SetTextColor(1, 0.58, 0.52)
     deleteButton:SetBackdropColor(unpack(COLORS.panel))
     deleteButton:SetScript("OnEnter", function(widget)
