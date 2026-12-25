@@ -13,6 +13,10 @@ local CollectorHelper = LibStub("AceAddon-3.0"):GetAddon("CollectorHelper")
 function CollectorHelper:InitNewsData()
     self.db.news = {
         {
+            "## 3.1.1",
+            "- Sklib theme customization integration: added a Theme page to the dashboard with color pickers for accent and background colors, and a reset button to restore defaults.",
+        },
+        {
             "## 3.1.0",
             "- Game version updated.",
         },

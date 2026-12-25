@@ -13,6 +13,7 @@ ICONS.NAV = {
     settings    = "Interface\\Icons\\Trade_Engineering",      -- Preferences
     news        = "Interface\\Icons\\INV_Misc_Note_01",       -- What's new
     support     = "Interface\\Icons\\INV_Misc_GroupLooking",  -- Support
+    theme       = "Interface\\Icons\\misc_rnrpaintbuttonup",   -- Theme / appearance
 }
 
 ICONS.CATEGORY = {

@@ -40,6 +40,7 @@
 	<Script file="core/Features/Dashboard/LFR.lua"/>
 	<Script file="core/Features/Dashboard/Preferences.lua"/>
 	<Script file="core/Features/Dashboard/Support.lua"/>
+	<Script file="core/Features/Dashboard/Theme.lua"/>
 	<Script file="core/Features/Dashboard/Window.lua"/>
 	<Script file="core/Features/Dashboard/Minimap.lua"/>
 	<Script file="core/Bootstrap.lua"/>

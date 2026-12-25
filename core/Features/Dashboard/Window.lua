@@ -114,6 +114,7 @@ local NAVIGATION = {
     { id = "settings", label = "Preferences", icon = ICONS.NAV.settings },
     { id = "news", label = "What's new", icon = ICONS.NAV.news },
     { id = "support", label = "Support", icon = ICONS.NAV.support },
+    { id = "theme", label = "Theme", icon = ICONS.NAV.theme },
 }
 
 local function GetNavigationIcon(addon, entry)
@@ -178,7 +179,7 @@ function CollectorHelper:InitDashboard()
         frame:StartSizing("BOTTOMRIGHT")
     end)
     resizeGrip:SetScript("OnMouseUp", function()
-        frame:StopSizing()
+        frame:StopMovingOrSizing()
         settings.dashboardWidth = math.floor(frame:GetWidth() + 0.5)
         settings.dashboardHeight = math.floor(frame:GetHeight() + 0.5)
     end)
@@ -330,6 +331,7 @@ function CollectorHelper:InitDashboard()
     layoutHandlers[#layoutHandlers + 1] = self:InitDashboardPreferences(CreatePage("settings"), context)
     self:InitDashboardNews(CreatePage("news"))
     layoutHandlers[#layoutHandlers + 1] = self:InitDashboardSupport(CreatePage("support"), context)
+    layoutHandlers[#layoutHandlers + 1] = self:InitDashboardTheme(CreatePage("theme"), context)
 
     self.dashboardPages = pages
     self.dashboardNavigation = navigationButtons
